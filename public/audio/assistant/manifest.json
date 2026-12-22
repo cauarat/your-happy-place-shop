@@ -90,30 +90,39 @@
     "settings": "s75-sim50-nostyle-noboost"
   },
   "PT/tour_1": {
-    "text": "Busca e Filtros. Encontre o que deseja rapidamente pela barra de pesquisa, color grading ou selecionador de marcas.",
+    "text": "Ó, aqui em cima é a busca. Dá pra procurar pelo nome, filtrar por cor ou ir direto na marca.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
     "model": "eleven_multilingual_v2",
-    "settings": "s75-sim50-nostyle-noboost"
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/tour_2": {
-    "text": "Detalhes do Produto. Clique em qualquer produto para ver mais fotos, tamanhos e adicioná-lo aos Favoritos.",
+    "text": "Viu alguma coisa que curtiu? Toca nela. Aí aparecem mais fotos, os tamanhos... e dá pra salvar nos favoritos.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/tour_3": {
-    "text": "Categorias. Deslize e selecione para descobrir os diferentes tipos de itens que temos para você.",
+    "text": "E aqui embaixo ficam as categorias. Vai deslizando e escolhe o que cê quer ver.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/product_tour_1": {
-    "text": "Descrição do Produto. Aqui você encontra todos os detalhes, materiais e o estilo desta peça.",
+    "text": "Aqui tá tudo sobre a peça: o material, os detalhes, o estilo dela... dá uma lida.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/product_tour_2": {
-    "text": "Adicionar aos Favoritos. Clique aqui para favoritar este item e seguir com o pedido",
+    "text": "Curtiu? Toca aqui pra favoritar. É assim que você segue com o pedido.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/cart_tour_1": {
     "text": "Seus Favoritos. Aqui estão os produtos que você selecionou. Revise os detalhes antes de prosseguir.",
@@ -121,9 +130,11 @@
     "model": "eleven_multilingual_v2"
   },
   "PT/cart_tour_2": {
-    "text": "Itens Populares. Aproveite para adicionar outros itens queridinhos pelos nossos clientes.",
+    "text": "Ah, e esses são os que o pessoal mais tá levando. Se quiser aproveitar...",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/cart_tour_3": {
     "text": "Finalizar Compra. Tudo certo? Siga para o checkout e finalize seu pedido com segurança.",
@@ -146,24 +157,32 @@
     "model": "eleven_multilingual_v2"
   },
   "PT/onboarding_install": {
-    "text": "Villaoro na Tela de Início. Transforme Villaoro em um aplicativo",
+    "text": "Ah, uma dica: coloca a Villaoro na tela inicial do celular. Aí abre igual um app, bem mais prático.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/onboarding_name": {
-    "text": "Insira seu primeiro nome. Isso será usado para personalizar sua curadoria.",
+    "text": "Bom, e como é que eu te chamo? Só o primeiro nome tá ótimo.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/onboarding_brands": {
-    "text": "Afinidade de Marca. Me conta aqui, quais dessas você mais gosta?",
+    "text": "Agora me conta... quais dessas marcas são a sua cara?",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/onboarding_email": {
-    "text": "Boa! Agora salve seu email e senha! Para proteger seu perfil e solicitar acesso.",
+    "text": "Boa! Agora só falta seu e-mail e uma senha. É pra deixar seu perfil seguro e liberar seu acesso.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "ES/tour_1": {
     "text": "Búsqueda y Filtros. Encuentra lo que deseas rápidamente con la barra de búsqueda, color grading o selector de marcas.",
@@ -331,10 +350,11 @@
     "settings": "s75-sim50-nostyle-noboost"
   },
   "PT/reviews": {
-    "text": "As avaliações. Nas palavras deles",
+    "text": "Mas não precisa acreditar só na gente... olha o que o pessoal tá falando.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
     "model": "eleven_multilingual_v2",
-    "settings": "s75-sim50-nostyle-noboost"
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "ES/reviews": {
     "text": "Reseñas. En sus palabras",
@@ -343,25 +363,25 @@
     "settings": "s75-sim50-nostyle-noboost"
   },
   "PT/about": {
-    "text": "Nós escolhemos as peças. <break time=\"0.7s\" /> Você usa por anos. <break time=\"1s\" /> Cada peça é escolhida por alguém que a usaria, de casas cujo trabalho se sustenta. Nada entra só para encher o catálogo. <break time=\"0.9s\" /> Um lugar, um padrão. Sem anúncios, sem rolagem infinita de itens quase iguais — só o que assumimos. <break time=\"1.2s\" /> Este é o seu seletor de peças, onde você escolhe o que quer vestir. <break time=\"3s\" /> Neste momento há 826 peças no catálogo esperando por você! <break time=\"0.5s\" /> Deslize para explorar",
+    "text": "Boa! Então, vou te explicar rapidinho como funciona aqui. Essa é uma seleção das peças que o Cauã encontrou na China. Tênis, blusa, calça, moletom... tudo da melhor qualidade. Nada só pra fazer volume, sabe? Só o que ele realmente usaria! Ah, e aqui não tem anúncio... tem música boa! Ó, logo aqui embaixo tá o seletor. Escolhe o que cê qué ver. Hoje tem... 826 peças aí. Vai lá e clica em \"Explorar\".",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
     "model": "eleven_multilingual_v2",
     "settings": "s75-sim50-nostyle-noboost",
-    "source": "vibi.pro (manual)"
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/catalog_preview": {
-    "text": "Este é o seu catálogo. Cada peça escolhida a dedo, renovada toda semana. Continue rolando.",
+    "text": "Ó, esse aqui é o seu catálogo. Tudo escolhido a dedo, e muda toda semana. Continua descendo aí.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
     "model": "eleven_multilingual_v2",
     "settings": "s75-sim50-nostyle-noboost",
-    "source": "vibi.pro (manual)"
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/login": {
-    "text": "Bem-vindo de volta",
+    "text": "Opa! Que bom te ver de volta!",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
     "model": "eleven_multilingual_v2",
     "settings": "s75-sim50-nostyle-noboost",
-    "source": "vibi.pro (manual)"
+    "source": "vibi.pro (manual, NPC script)"
   },
   "ES/about": {
     "text": "Elegimos las piezas. <break time=\"0.7s\" /> Las usas durante años. <break time=\"1s\" /> Cada pieza la elige alguien que la usaría, de casas cuyo trabajo aguanta. Nada se publica solo para llenar el catálogo. <break time=\"0.9s\" /> Un lugar, un estándar. Sin anuncios, sin scroll infinito de artículos casi idénticos — solo lo que respaldamos. <break time=\"1.2s\" /> Este es tu selector de piezas, donde eliges lo que quieres llevar. <break time=\"3s\" /> Ahora mismo hay 826 piezas en el catálogo esperándote! <break time=\"0.5s\" /> Desliza para explorar",
