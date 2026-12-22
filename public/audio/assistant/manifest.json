@@ -142,9 +142,11 @@
     "model": "eleven_multilingual_v2"
   },
   "PT/checkout_tour_1": {
-    "text": "Endereço de Entrega. Preencha seus dados de entrega com atenção para garantirmos que seu pedido chegue perfeitamente até você.",
+    "text": "Bora lá. Só preenche o endereço com calma, pra chegar certinho aí!",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/checkout_tour_2": {
     "text": "Resumo do Pedido. Revise todos os itens do seu pedido, assim como as taxas e opções de envio aplicáveis.",
