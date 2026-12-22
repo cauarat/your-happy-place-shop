@@ -341,5 +341,47 @@
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
     "model": "eleven_multilingual_v2",
     "settings": "s75-sim50-nostyle-noboost"
+  },
+  "PT/about": {
+    "text": "Nós escolhemos as peças. <break time=\"0.7s\" /> Você usa por anos. <break time=\"1s\" /> Cada peça é escolhida por alguém que a usaria, de casas cujo trabalho se sustenta. Nada entra só para encher o catálogo. <break time=\"0.9s\" /> Um lugar, um padrão. Sem anúncios, sem rolagem infinita de itens quase iguais — só o que assumimos. <break time=\"1.2s\" /> Este é o seu seletor de peças, onde você escolhe o que quer vestir. <break time=\"3s\" /> Neste momento há 826 peças no catálogo esperando por você! <break time=\"0.5s\" /> Deslize para explorar",
+    "voiceId": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual)"
+  },
+  "PT/catalog_preview": {
+    "text": "Este é o seu catálogo. Cada peça escolhida a dedo, renovada toda semana. Continue rolando.",
+    "voiceId": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual)"
+  },
+  "PT/login": {
+    "text": "Bem-vindo de volta",
+    "voiceId": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual)"
+  },
+  "ES/about": {
+    "text": "Elegimos las piezas. <break time=\"0.7s\" /> Las usas durante años. <break time=\"1s\" /> Cada pieza la elige alguien que la usaría, de casas cuyo trabajo aguanta. Nada se publica solo para llenar el catálogo. <break time=\"0.9s\" /> Un lugar, un estándar. Sin anuncios, sin scroll infinito de artículos casi idénticos — solo lo que respaldamos. <break time=\"1.2s\" /> Este es tu selector de piezas, donde eliges lo que quieres llevar. <break time=\"3s\" /> Ahora mismo hay 826 piezas en el catálogo esperándote! <break time=\"0.5s\" /> Desliza para explorar",
+    "voiceId": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual)"
+  },
+  "ES/catalog_preview": {
+    "text": "Este es tu catálogo. Cada pieza elegida a mano, renovada cada semana. Sigue bajando.",
+    "voiceId": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual)"
+  },
+  "ES/login": {
+    "text": "Bienvenido de nuevo",
+    "voiceId": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual)"
   }
 }
