@@ -293,19 +293,25 @@
     "settings": "s75-sim50-nostyle-noboost"
   },
   "PT/greeting_morning": {
-    "text": "Bom dia! Escolha um idioma para explorar.",
+    "text": "E aí, beleza? (one greeting for every time of day)",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/greeting_afternoon": {
-    "text": "Boa tarde! Escolha um idioma para explorar.",
+    "text": "E aí, beleza? (one greeting for every time of day)",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/greeting_evening": {
-    "text": "Boa noite! Escolha um idioma para explorar.",
+    "text": "E aí, beleza? (one greeting for every time of day)",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "ES/greeting_morning": {
     "text": "¡Buenos días! Elige un idioma para explorar.",
