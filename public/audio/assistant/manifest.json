@@ -125,21 +125,25 @@
     "source": "vibi.pro (manual, NPC script)"
   },
   "PT/cart_tour_1": {
-    "text": "Seus Favoritos. Aqui estão os produtos que você selecionou. Revise os detalhes antes de prosseguir.",
+    "text": "Por exemplo, esses aqui são os seus favoritos. Confere e segue pra finalizarmos!",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/cart_tour_2": {
-    "text": "Ah, e esses são os que o pessoal mais tá levando. Se quiser aproveitar...",
+    "text": "Ahh!, e esses são os que o pessoal mais tá levando. Se quiser aproveitar, adiciona aí!",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
     "model": "eleven_multilingual_v2",
     "settings": "s75-sim50-nostyle-noboost",
     "source": "vibi.pro (manual, NPC script)"
   },
   "PT/cart_tour_3": {
-    "text": "Finalizar Compra. Tudo certo? Siga para o checkout e finalize seu pedido com segurança.",
+    "text": "Tudo certo? Então bora pro checkout enviar o pedido.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/checkout_tour_1": {
     "text": "Bora lá. Só preenche o endereço com calma, pra chegar certinho aí!",
