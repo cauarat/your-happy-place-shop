@@ -153,14 +153,18 @@
     "source": "vibi.pro (manual, NPC script)"
   },
   "PT/checkout_tour_2": {
-    "text": "Resumo do Pedido. Revise todos os itens do seu pedido, assim como as taxas e opções de envio aplicáveis.",
+    "text": "Show! Aqui tá o resumo: as peças, as taxas e o frete. Só confere se tá tudo certo.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/checkout_tour_3": {
-    "text": "Finalizar Pagamento. Tudo pronto! Selecione a forma de pagamento e clique em finalizar para completar sua compra com total segurança.",
+    "text": "Pronto, último passo. Escolhe como quer pagar e finaliza. Pode ficar tranquilo, é seguro.",
     "voiceId": "EXAVITQu4vr4xnSDxMaL",
-    "model": "eleven_multilingual_v2"
+    "model": "eleven_multilingual_v2",
+    "settings": "s75-sim50-nostyle-noboost",
+    "source": "vibi.pro (manual, NPC script)"
   },
   "PT/onboarding_install": {
     "text": "Ah, uma dica: coloca a Villaoro na tela inicial do celular. Aí abre igual um app, bem mais prático.",
