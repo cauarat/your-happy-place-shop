@@ -25,3 +25,10 @@ The badge can also be turned off in Lovable's own project settings, which stops
 the markup being injected at all. Do that as well when the plan allows it — but
 do not remove the rules above in exchange, since they are what guarantees the
 result from the code side.
+
+## Visual changes are approved before they ship
+
+Before changing anything a visitor sees on the site, publish the options as an
+artifact and wait for the owner to approve one. Build only what was approved.
+Make the options interactive when the change involves motion, and use the real
+products, colours and type.

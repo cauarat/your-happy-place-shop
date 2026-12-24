@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import Sidebar from "@/components/Sidebar";
 import SortBar, { SortKey } from "@/components/SortBar";
 import ProductCard from "@/components/ProductCard";
+import BrandRow from "@/components/BrandRow";
 import { getProducts, getDesigners, getCategories, getDesignSettings, saveCustomerSuggestion } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { ChapterScrubber, type Chapter } from "@/components/ui/chapter-scrubber";
@@ -18,14 +19,6 @@ import type { Product } from "@/data/products";
 import ImmersiveAi from "@/components/ImmersiveAi";
 import TryTheLook from "@/components/TryTheLook";
 import AppTour from "@/components/AppTour";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import { softLanding } from "@/lib/softLanding";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { X, Newspaper, ChevronDown, SlidersHorizontal, Package, MessageSquare, Send, CheckCircle } from "lucide-react";
 
@@ -821,29 +814,12 @@ const Index = () => {
                             </motion.div>
                           </div>
                         ) : (
-                          <Carousel
-                            opts={{
-                              align: "start",
-                              dragFree: true,
-                            }}
-                            plugins={[softLanding()]}
-                            className="w-full"
-                          >
-                            <CarouselContent className="-ml-1 sm:-ml-2 lg:-ml-4">
-                              {brandProducts.map((product, i) => (
-                                <CarouselItem key={product.id} className="pl-1 sm:pl-2 lg:pl-4 basis-1/2 md:basis-1/4">
-                                  <motion.div
-                                    initial={{ opacity: 0, y: 15 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.35, delay: i * 0.04 }}
-                                    className="h-full"
-                                  >
-                                    <ProductCard product={product} index={sectionIndex * 10 + i} isFeatured={false} />
-                                  </motion.div>
-                                </CarouselItem>
-                              ))}
-                            </CarouselContent>
-                          </Carousel>
+                          <BrandRow
+                            brand={brandName}
+                            products={brandProducts}
+                            startIndex={sectionIndex * 10}
+                            besideRail={brandChapters.length > 1}
+                          />
                         )}
                       </motion.div>
                     </section>
