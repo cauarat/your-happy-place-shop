@@ -367,8 +367,33 @@ export function categoryCue(category: string): VoiceCueId | null {
   return Object.prototype.hasOwnProperty.call(VOICE_CUES, id) ? (id as VoiceCueId) : null;
 }
 
+/** A brand's name, said on its own when one of its pieces is opened. */
+export type BrandCueId = `brand_${string}`;
+
+/**
+ * The cue that names a brand, or null for pieces without one.
+ *
+ * Built from the name rather than listed in `VOICE_CUES`, because brands are
+ * data: they arrive with the catalogue and can be added in the admin panel.
+ * One without a recording is spoken live.
+ */
+export function brandCue(designer: string): BrandCueId | null {
+  const slug = designer
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  return slug && slug !== "non_branded" ? `brand_${slug}` : null;
+}
+
+/**
+ * The folder a cue's recording is kept in: one per language, except for
+ * brands. A brand's name is the same word in all three, so one clip serves.
+ */
+export const clipFolder = (cueId: string, lang: string): string =>
+  cueId.startsWith("brand_") ? "brands" : lang;
+
 /** Where a pre-generated clip sits, relative to the site root. */
 export function pregeneratedUrl(cueId: string, lang: string): string {
-  return `/audio/assistant/${lang}/${cueId}.mp3`;
+  return `/audio/assistant/${clipFolder(cueId, lang)}/${cueId}.mp3`;
 }
 

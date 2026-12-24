@@ -7,6 +7,8 @@ import {
   VOICE_CUES,
   greetingCueForHour,
   categoryCue,
+  brandCue,
+  pregeneratedUrl,
 } from "@/lib/voiceLines";
 import { translations, LANGUAGES } from "@/contexts/LanguageContext";
 import catalog from "@/data/catalog.json";
@@ -150,6 +152,24 @@ describe("categoryCue", () => {
 
   it("answers null for a category made up in the admin panel", () => {
     expect(categoryCue("Meias")).toBeNull();
+  });
+});
+
+describe("brandCue", () => {
+  it("gives spellings of one brand the same clip", () => {
+    expect(brandCue("Moncler")).toBe("brand_moncler");
+    expect(brandCue("moncler")).toBe("brand_moncler");
+    expect(brandCue("off-white")).toBe("brand_off_white");
+  });
+
+  it("says nothing for a piece without a brand", () => {
+    expect(brandCue("non branded")).toBeNull();
+    expect(brandCue("")).toBeNull();
+  });
+
+  it("keeps one recording for every language", () => {
+    expect(pregeneratedUrl("brand_vans", "ES")).toBe("/audio/assistant/brands/brand_vans.mp3");
+    expect(pregeneratedUrl("favorited", "ES")).toBe("/audio/assistant/ES/favorited.mp3");
   });
 });
 

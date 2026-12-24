@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCart } from "@/contexts/CartContext";
 import { useVoiceAssistant } from "@/contexts/VoiceAssistantContext";
+import { brandCue } from "@/lib/voiceLines";
 import { computeCropStyles, aspectFor, aspectClassFor } from "@/lib/cropUtils";
 
 const ProductDetail = () => {
@@ -36,15 +37,14 @@ const ProductDetail = () => {
     if (found) setProduct(found);
     window.scrollTo(0, 0);
 
-    // Name the piece you just opened, the same way the heading does. Skipped on
-    // the one visit where the product tour is about to run — it starts talking
-    // 1.5 seconds in, and would cut this off halfway through.
-    if (found && localStorage.getItem("product_tour_completed")) {
-      speak({ text: `${found.designer}. ${t(found.name)}.` });
+    // Name the brand of the piece you just opened. Only the brand, because
+    // there are few enough of those to record. Skipped on the one visit where
+    // the product tour is about to run — it starts talking 1.5 seconds in, and
+    // would cut this off.
+    const cueId = found && brandCue(found.designer);
+    if (cueId && localStorage.getItem("product_tour_completed")) {
+      speak({ cueId, text: found.designer });
     }
-    // `t` is left out on purpose: it changes identity with the language, and
-    // re-announcing the product because someone switched language would be odd.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, speak]);
 
   if (!product) return null;

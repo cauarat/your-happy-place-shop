@@ -13,9 +13,11 @@ import { getDesignSettings } from "@/lib/store";
 import {
   PERSONALISED_CUES,
   VOICE_CUES,
+  clipFolder,
   cueSegments,
   pregeneratedUrl,
   sanitizeForSpeech,
+  type BrandCueId,
   type CueSegment,
 } from "@/lib/voiceLines";
 import * as piper from "@/lib/voiceEngines/piper";
@@ -32,7 +34,7 @@ import * as webSpeech from "@/lib/voiceEngines/webSpeech";
  * rather than described.
  */
 export type SpeechCue = { lang?: Language; segments?: CueSegment[] } & (
-  | { cueId: keyof typeof VOICE_CUES; text?: string }
+  | { cueId: keyof typeof VOICE_CUES | BrandCueId; text?: string }
   | { cueId?: undefined; text: string }
 );
 
@@ -133,7 +135,7 @@ const loadManifest = (): Promise<void> => {
  */
 const pregeneratedSrcFor = (cueId: string | undefined, lang: string): string | null => {
   if (!cueId || PERSONALISED_CUES.has(cueId) || !manifestData) return null;
-  return `${lang}/${cueId}` in manifestData ? pregeneratedUrl(cueId, lang) : null;
+  return `${clipFolder(cueId, lang)}/${cueId}` in manifestData ? pregeneratedUrl(cueId, lang) : null;
 };
 
 export const VoiceAssistantProvider = ({ children }: { children: React.ReactNode }) => {
