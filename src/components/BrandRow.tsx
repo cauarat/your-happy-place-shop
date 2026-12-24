@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/carousel";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Product } from "@/data/products";
+import { softLanding } from "@/lib/softLanding";
 import { cn } from "@/lib/utils";
 
 /**
@@ -51,6 +52,7 @@ interface BrandRowProps {
 const BrandRow = ({ brand, products, startIndex, besideRail }: BrandRowProps) => {
   const { t } = useLanguage();
   const [api, setApi] = useState<CarouselApi>();
+  const [plugins] = useState(() => [softLanding()]);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const thumbRef = useRef<HTMLSpanElement>(null);
@@ -217,6 +219,7 @@ const BrandRow = ({ brand, products, startIndex, besideRail }: BrandRowProps) =>
   return (
     <Carousel
       opts={{ align: "start", dragFree: true }}
+      plugins={plugins}
       setApi={setApi}
       aria-label={brand}
       onKeyDownCapture={(event) => {
