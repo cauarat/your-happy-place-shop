@@ -1,22 +1,18 @@
 import React, { useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
 import { CheckCircle2 } from "lucide-react";
-import { updateOrderStatus } from "@/lib/store";
 
 const Success = () => {
   const { clearCart } = useCart();
-  const [searchParams] = useSearchParams();
 
+  // This page only thanks the shopper. It must not mark the order as paid:
+  // anyone can open /success?order_id=… by hand, so the address is no proof
+  // that Stripe took any money. An order becomes "Paid" when the admin sees the
+  // payment in Stripe (or, once it exists, from a Stripe webhook on the server).
   useEffect(() => {
     clearCart();
-    
-    // Check if there is an order ID returned from Stripe
-    const orderId = searchParams.get('order_id');
-    if (orderId) {
-      updateOrderStatus(orderId, 'Paid');
-    }
-  }, [clearCart, searchParams]);
+  }, [clearCart]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-black font-sans selection:bg-black selection:text-white items-center justify-center">

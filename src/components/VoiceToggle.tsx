@@ -25,7 +25,9 @@ export const VoiceToggle = ({ className = "" }: { className?: string }) => {
       aria-label={label}
       aria-pressed={enabled}
       title={label}
-      className={`relative flex items-center justify-center p-0.5 hover:opacity-70 transition-opacity ${className}`}
+      // 44px to tap (Apple's minimum), while the negative margin keeps the
+      // footprint in the header at the 24px the icon itself occupies.
+      className={`relative flex items-center justify-center p-3 -m-2.5 hover:opacity-70 transition-opacity ${className}`}
     >
       {/* While a line is playing, a ring breathes out from the icon. The only
           other sign the assistant is speaking is the sound itself, which is no
@@ -38,7 +40,7 @@ export const VoiceToggle = ({ className = "" }: { className?: string }) => {
             animate={{ opacity: [0.35, 0, 0.35], scale: [0.8, 1.6, 0.8] }}
             exit={{ opacity: 0, scale: 0.6 }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute inset-0 rounded-full bg-current pointer-events-none"
+            className="absolute inset-2.5 rounded-full bg-current pointer-events-none"
           />
         )}
       </AnimatePresence>

@@ -99,7 +99,11 @@ const Login = () => {
     setError('');
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/login`,
+        // The page that lets them choose the new password. This address must
+        // also be listed under Supabase → Authentication → URL Configuration →
+        // Redirect URLs, or Supabase sends the link to the Site URL instead
+        // (RecoveryRedirect in App.tsx still catches it there).
+        redirectTo: `${window.location.origin}/reset-password`,
       });
       if (resetError) throw resetError;
       toast.success(t('login_reset_sent'));

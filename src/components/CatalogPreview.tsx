@@ -151,7 +151,7 @@ const CatalogPreview = () => {
               className="flex flex-col items-center gap-0.5 px-2 py-1 rounded-full text-[#4a4a4d]"
             >
               <Icon className="w-[15px] h-[15px]" />
-              <span className="text-[8px] font-medium leading-none">{t(key)}</span>
+              <span className="text-[11px] font-medium leading-none">{t(key)}</span>
             </span>
           ))}
         </div>

@@ -24,7 +24,7 @@ const CATALOG_VERSION_KEY = "villaoro_catalog_version";
 // both `Date.now().toString()`, so this ledger is the only way to tell a
 // product the catalogue deliberately dropped from one the admin added here.
 const SEED_IDS_KEY = "villaoro_seed_ids";
-const CATALOG_VERSION = "v31";
+const CATALOG_VERSION = "v32";
 /**
  * A one-off correction, kept because a seed edit alone cannot undo it.
  *
@@ -349,6 +349,62 @@ function writeProducts(products: Product[]): void {
   }
 }
 
+// ─── Product edits on the server ─────────────────────────────────────────────
+//
+// The catalogue ships inside the app (catalog.json), and every browser keeps
+// its own copy in localStorage. On their own, edits made in the admin stayed in
+// the admin's browser: no customer ever saw a new price or photo. Each edit is
+// now also written to the `product_overrides` table, and every visitor folds
+// that table over the shipped catalogue when the app starts.
+//
+// Until the table exists (see supabase/migrations) both directions fail
+// quietly and the shop behaves exactly as before: edits stay local.
+
+const OVERRIDES_TABLE = "product_overrides";
+
+type OverrideRow = { id: string; data: Product | null; deleted: boolean };
+
+/** Fold server-side edits over a product list. Exported for tests. */
+export function applyOverrides(products: Product[], rows: OverrideRow[]): Product[] {
+  if (rows.length === 0) return products;
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const out = products
+    .filter((p) => !byId.get(p.id)?.deleted)
+    .map((p) => {
+      const row = byId.get(p.id);
+      return row?.data ? { ...p, ...row.data, id: p.id } : p;
+    });
+  const known = new Set(products.map((p) => p.id));
+  // Products created in the admin exist only on the server; they go on top,
+  // where saveProduct puts new products.
+  const added = rows.filter((r) => !r.deleted && r.data && !known.has(r.id)).map((r) => ({ ...r.data!, id: r.id }));
+  return [...added, ...out];
+}
+
+/** Pull the shop's edits from the server into this browser's catalogue. */
+export async function syncProductsFromServer(): Promise<void> {
+  try {
+    const { data, error } = await (supabase as any).from(OVERRIDES_TABLE).select("id,data,deleted");
+    if (error || !Array.isArray(data) || data.length === 0) return;
+    writeProducts(applyOverrides(getProducts(), data as OverrideRow[]));
+  } catch {
+    // Offline, or the table is not there yet: the shipped catalogue stands.
+  }
+}
+
+const pushOverrides = async (rows: OverrideRow[]) => {
+  if (rows.length === 0) return;
+  try {
+    const { error } = await (supabase as any)
+      .from(OVERRIDES_TABLE)
+      .upsert(rows.map((r) => ({ ...r, updated_at: new Date().toISOString() })));
+    if (error) throw error;
+  } catch (e) {
+    console.warn("Product change saved in this browser only", e);
+    window.dispatchEvent(new CustomEvent("products-sync-failed", { detail: e }));
+  }
+};
+
 export function saveProduct(product: Product) {
   const products = getProducts();
   const index = products.findIndex((p) => p.id === product.id);
@@ -358,6 +414,7 @@ export function saveProduct(product: Product) {
     products.unshift(product);
   }
   writeProducts(products);
+  void pushOverrides([{ id: product.id, data: product, deleted: false }]);
 }
 
 /**
@@ -372,11 +429,13 @@ export function saveProductsBulk(updates: Product[]): void {
   const byId = new Map(updates.map((p) => [p.id, p]));
   const products = getProducts().map((p) => byId.get(p.id) ?? p);
   writeProducts(products);
+  void pushOverrides(updates.map((p) => ({ id: p.id, data: p, deleted: false })));
 }
 
 export function deleteProduct(id: string) {
   const products = getProducts().filter((p) => p.id !== id);
   localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+  void pushOverrides([{ id, data: null, deleted: true }]);
 }
 
 export function updateProductsList(newOrder: Product[]) {
@@ -469,9 +528,11 @@ export const getOrders = async (): Promise<Order[]> => {
 };
 
 export const saveOrder = async (order: Order): Promise<void> => {
+  // A plain insert: a shopper may create an order, but only the admin may
+  // change one (row-level security), and an upsert asks for both.
   const { error } = await (supabase as any)
     .from('orders')
-    .upsert({
+    .insert({
       id: order.id,
       created_at: order.createdAt,
       status: order.status,

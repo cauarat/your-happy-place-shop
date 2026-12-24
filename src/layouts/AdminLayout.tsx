@@ -4,6 +4,7 @@ import { LayoutDashboard, Package, Settings, Bot, Sparkles, Home, Tag, Users, Sh
 import { useMusicPlayer } from "@/contexts/MusicContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { signOutAdmin } from "@/lib/auth";
+import { toast } from "sonner";
 
 const NAV_ITEMS = [
   { label: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
@@ -29,6 +30,18 @@ const AdminLayout = () => {
     await signOutAdmin();
     navigate("/admin/login", { replace: true });
   };
+
+  // A product change that only reached this browser is invisible to shoppers;
+  // say so plainly instead of letting the edit look published.
+  useEffect(() => {
+    const onSyncFailed = () =>
+      toast.error("Saved in this browser only — customers won't see this change until the products table is set up on the server.", {
+        id: "products-sync-failed",
+        duration: 8000,
+      });
+    window.addEventListener("products-sync-failed", onSyncFailed);
+    return () => window.removeEventListener("products-sync-failed", onSyncFailed);
+  }, []);
 
   // Disable music when entering the admin page
   useEffect(() => {

@@ -239,7 +239,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
 
   return (
     <section ref={ref} className="relative w-full px-6 py-24 md:px-10 md:py-32 lg:py-40">
-      <div className="mx-auto grid w-full max-w-6xl gap-14 lg:grid-cols-2 lg:gap-16">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-16">
         {/* Left: the statement split around a piece */}
         <div className="flex flex-col">
           <motion.p
@@ -333,7 +333,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
                     animate={{ color: activeDemoCategory === 'All' ? '#ffffff' : '#4a4a4d' }}
                   >
                     <SlidersHorizontal size={20} strokeWidth={2} className="mb-0.5" />
-                    <span className="text-[9px] font-semibold tracking-wide">All</span>
+                    <span className="text-[11px] font-semibold tracking-wide">All</span>
                   </motion.span>
                 </motion.button>
 
@@ -358,7 +358,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
                       animate={{ color: activeDemoCategory === 'News' ? '#ffffff' : '#4a4a4d' }}
                     >
                       <Newspaper size={20} strokeWidth={activeDemoCategory === 'News' ? 2 : 1.7} className="mb-0.5" />
-                      <span className="text-[9px] font-semibold tracking-wide">{t('news') || 'News'}</span>
+                      <span className="text-[11px] font-semibold tracking-wide">{t('news') || 'News'}</span>
                     </motion.span>
                   </motion.button>
                 )}
@@ -384,7 +384,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
                       animate={{ color: activeDemoCategory === 'Sale' ? '#ffffff' : '#4a4a4d' }}
                     >
                       <span className="text-[18px] leading-none font-light mb-0.5">%</span>
-                      <span className="text-[9px] font-semibold tracking-wide">{t('sale')}</span>
+                      <span className="text-[11px] font-semibold tracking-wide">{t('sale')}</span>
                     </motion.span>
                   </motion.button>
                 )}
@@ -419,7 +419,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
                         {Icon
                           ? <Icon className="w-5 h-5 mb-0.5" strokeWidth={isActive ? 2 : 1.7} />
                           : <span className="w-5 h-5 mb-0.5" />}
-                        <span className="text-[9px] font-semibold tracking-wide leading-tight max-w-[48px] text-center">
+                        <span className="text-[11px] font-semibold tracking-wide leading-tight max-w-[60px] text-center">
                           {t(c.toLowerCase()) === c.toLowerCase() ? c : t(c.toLowerCase())}
                         </span>
                       </motion.span>

@@ -44,7 +44,9 @@ const Footer = () => {
       </div>
       <div className="px-8 lg:px-12 py-6 border-t border-border text-xs text-muted-foreground flex justify-between items-center">
         <span className="font-medium tracking-tight">© {new Date().getFullYear()} <span className="font-bold tracking-tighter">Villaoro</span></span>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap justify-end gap-4">
+          <a href="/privacy" className="hover:text-foreground transition-colors">{t('privacy_link')}</a>
+          <a href="/terms" className="hover:text-foreground transition-colors">{t('terms_link')}</a>
           <a href="/admin/login" className="hover:text-foreground transition-colors">{t('admin_portal')}</a>
           <span>{t('made_with_care')}</span>
         </div>

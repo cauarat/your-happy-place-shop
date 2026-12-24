@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -11,6 +11,7 @@ import { SearchProvider } from "./contexts/SearchContext";
 import { CartProvider } from "./contexts/CartContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import AdminRoute from "./components/AdminRoute";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { OnboardingProvider } from "./contexts/OnboardingContext";
 import { VoiceAssistantProvider } from "./contexts/VoiceAssistantContext";
 
@@ -32,6 +33,8 @@ const Login = lazy(() => import("./pages/Login.tsx"));
 const Cart = lazy(() => import("./pages/Cart.tsx"));
 const Checkout = lazy(() => import("./pages/Checkout.tsx"));
 const Success = lazy(() => import("./pages/Success.tsx"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
+const LegalPage = lazy(() => import("./pages/LegalPage.tsx"));
 
 const AdminLayout = lazy(() => import("./layouts/AdminLayout.tsx"));
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard.tsx"));
@@ -77,6 +80,19 @@ const RouteFallback = () => <div className="min-h-screen bg-background" />;
 
 const queryClient = new QueryClient();
 
+/**
+ * A "forgot password" link signs the person in. Wherever it lands — the reset
+ * page, or the Site URL when Supabase did not accept the reset page as a
+ * redirect — they are sent to choose the new password before anything else,
+ * instead of finding themselves signed in with the old one never replaced.
+ */
+const RecoveryRedirect = () => {
+  const { recovering } = useAuth();
+  const { pathname } = useLocation();
+  if (recovering && pathname !== "/reset-password") return <Navigate to="/reset-password" replace />;
+  return null;
+};
+
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { session, loading } = useAuth();
   
@@ -95,6 +111,11 @@ const App = () => {
   const musicRef = useRef<BackgroundMusicHandle>(null);
 
   useEffect(warmShopperRoutes, []);
+  // Bring in price, photo and stock changes made in the admin. Imported on
+  // demand so the catalogue doesn't join the first chunk the page downloads.
+  useEffect(() => {
+    void import("./lib/store").then((m) => m.syncProductsFromServer());
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -112,11 +133,16 @@ const App = () => {
                 <Sonner />
                 <div className="min-h-screen bg-background">
                   <BrowserRouter>
+                    <ErrorBoundary>
+                    <RecoveryRedirect />
                     <Suspense fallback={<RouteFallback />}>
                     <Routes>
                       <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
                       <Route path="/onboarding" element={<Onboarding />} />
                       <Route path="/login" element={<Login />} />
+                      <Route path="/reset-password" element={<ResetPassword />} />
+                      <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+                      <Route path="/terms" element={<LegalPage kind="terms" />} />
                       <Route path="/news" element={<ProtectedRoute><News /></ProtectedRoute>} />
                       <Route path="/community" element={<ProtectedRoute><CommunityLooks /></ProtectedRoute>} />
                       <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
@@ -143,6 +169,7 @@ const App = () => {
                       <Route path="*" element={<NotFound />} />
                     </Routes>
                     </Suspense>
+                    </ErrorBoundary>
                   </BrowserRouter>
                 </div>
               </TooltipProvider>

@@ -5,3 +5,8 @@ project_id = "iumhbtsmtkggpzzxcwyb"
 # but there is no reason to let an unauthenticated request reach that code.
 [functions.r2-upload-url]
 verify_jwt = true
+
+# Called by Stripe, not by a signed-in user, so there is no JWT to verify. The
+# function checks Stripe's signature (STRIPE_WEBHOOK_SECRET) instead.
+[functions.stripe-webhook]
+verify_jwt = false
