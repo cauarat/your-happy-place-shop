@@ -17,8 +17,8 @@ import {
   cueSegments,
   pregeneratedUrl,
   sanitizeForSpeech,
-  type BrandCueId,
   type CueSegment,
+  type TitleCueId,
 } from "@/lib/voiceLines";
 import * as piper from "@/lib/voiceEngines/piper";
 import * as webSpeech from "@/lib/voiceEngines/webSpeech";
@@ -34,7 +34,7 @@ import * as webSpeech from "@/lib/voiceEngines/webSpeech";
  * rather than described.
  */
 export type SpeechCue = { lang?: Language; segments?: CueSegment[] } & (
-  | { cueId: keyof typeof VOICE_CUES | BrandCueId; text?: string }
+  | { cueId: keyof typeof VOICE_CUES | TitleCueId; text?: string }
   | { cueId?: undefined; text: string }
 );
 

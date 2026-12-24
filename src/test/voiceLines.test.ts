@@ -7,7 +7,8 @@ import {
   VOICE_CUES,
   greetingCueForHour,
   categoryCue,
-  brandCue,
+  productLine,
+  titleCue,
   pregeneratedUrl,
 } from "@/lib/voiceLines";
 import { translations, LANGUAGES } from "@/contexts/LanguageContext";
@@ -155,21 +156,34 @@ describe("categoryCue", () => {
   });
 });
 
-describe("brandCue", () => {
-  it("gives spellings of one brand the same clip", () => {
-    expect(brandCue("Moncler")).toBe("brand_moncler");
-    expect(brandCue("moncler")).toBe("brand_moncler");
-    expect(brandCue("off-white")).toBe("brand_off_white");
+describe("productLine", () => {
+  it("does not say the brand twice", () => {
+    expect(productLine("yeezy", "Adidas Yeezy Boost 350 V2 Bone")).toBe(
+      "Adidas Yeezy Boost 350 V2 Bone"
+    );
+    expect(productLine("supreme", "Red Pants")).toBe("supreme Red Pants");
+    expect(productLine("non branded", "Black Cap")).toBe("Black Cap");
   });
 
-  it("says nothing for a piece without a brand", () => {
-    expect(brandCue("non branded")).toBeNull();
-    expect(brandCue("")).toBeNull();
+  it("drops catalogue notation but keeps real apostrophes", () => {
+    expect(productLine("Vans", "Knu Skool 'Pink Glo' (Copy)")).toBe("Vans Knu Skool Pink Glo");
+    expect(productLine("Vans", "Women's Cap")).toBe("Vans Women's Cap");
   });
+});
 
-  it("keeps one recording for every language", () => {
-    expect(pregeneratedUrl("brand_vans", "ES")).toBe("/audio/assistant/brands/brand_vans.mp3");
+describe("titleCue", () => {
+  it("shares one recording between duplicates and languages", () => {
+    const cue = titleCue("Vans", "Knu Skool 'Pink Glo'");
+    expect(cue).toBe("title_vans_knu_skool_pink_glo");
+    expect(titleCue("Vans", "Knu Skool Pink Glo (Copy)")).toBe(cue);
+    expect(pregeneratedUrl(cue!, "ES")).toBe(`/audio/assistant/titles/${cue}.mp3`);
     expect(pregeneratedUrl("favorited", "ES")).toBe("/audio/assistant/ES/favorited.mp3");
+  });
+
+  it("names every piece in the catalogue", () => {
+    for (const p of catalog as { designer: string; name: string }[]) {
+      expect(titleCue(p.designer, p.name), p.name).not.toBeNull();
+    }
   });
 });
 

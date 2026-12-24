@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "voice:build": "vite-node scripts/generate-voice.ts",
+    "voice:titles": "vite-node scripts/voice-titles.ts",
     "catalog:import": "vite-node scripts/import-crawl.ts",
     "catalog:table": "vite-node scripts/build-curation.ts",
     "catalog:curate": "vite-node scripts/curate-catalog.ts",

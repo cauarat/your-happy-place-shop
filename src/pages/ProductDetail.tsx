@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCart } from "@/contexts/CartContext";
 import { useVoiceAssistant } from "@/contexts/VoiceAssistantContext";
-import { brandCue } from "@/lib/voiceLines";
+import { productLine, titleCue } from "@/lib/voiceLines";
 import { computeCropStyles, aspectFor, aspectClassFor } from "@/lib/cropUtils";
 
 const ProductDetail = () => {
@@ -37,13 +37,12 @@ const ProductDetail = () => {
     if (found) setProduct(found);
     window.scrollTo(0, 0);
 
-    // Name the brand of the piece you just opened. Only the brand, because
-    // there are few enough of those to record. Skipped on the one visit where
-    // the product tour is about to run — it starts talking 1.5 seconds in, and
-    // would cut this off.
-    const cueId = found && brandCue(found.designer);
+    // Name the piece you just opened. Skipped on the one visit where the
+    // product tour is about to run — it starts talking 1.5 seconds in, and
+    // would cut this off halfway through.
+    const cueId = found && titleCue(found.designer, found.name);
     if (cueId && localStorage.getItem("product_tour_completed")) {
-      speak({ cueId, text: found.designer });
+      speak({ cueId, text: productLine(found.designer, found.name) });
     }
   }, [id, speak]);
 

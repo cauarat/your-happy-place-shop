@@ -273,7 +273,7 @@ async function main() {
   for (const lang of LANGUAGES) for (const cueId of cueIds) live.add(`${lang}/${cueId}`);
 
   for (const key of Object.keys(manifest)) {
-    // Recorded by hand, brands among them: not this script's to remove.
+    // Recorded by hand, product titles among them: not this script's to remove.
     if (live.has(key) || manifest[key].source) continue;
     const stale = join(OUT_DIR, `${key}.mp3`);
     if (existsSync(stale)) rmSync(stale);

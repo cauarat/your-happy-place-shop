@@ -367,30 +367,59 @@ export function categoryCue(category: string): VoiceCueId | null {
   return Object.prototype.hasOwnProperty.call(VOICE_CUES, id) ? (id as VoiceCueId) : null;
 }
 
-/** A brand's name, said on its own when one of its pieces is opened. */
-export type BrandCueId = `brand_${string}`;
+/** The line that names a piece when its page is opened. */
+export type TitleCueId = `title_${string}`;
+
+const comparable = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /**
- * The cue that names a brand, or null for pieces without one.
+ * How a piece is announced: brand, then name.
  *
- * Built from the name rather than listed in `VOICE_CUES`, because brands are
- * data: they arrive with the catalogue and can be added in the admin panel.
- * One without a recording is spoken live.
+ * The brand is left out where the name already carries it — "yeezy Adidas
+ * Yeezy Boost" is nobody's sentence. The name is the catalogue's own rather
+ * than the translated heading, which reorders words to approximate another
+ * language and reads badly aloud. Catalogue notation goes too: quotes,
+ * brackets, slashes, and the "(Copy)" that duplicating a product leaves behind.
  */
-export function brandCue(designer: string): BrandCueId | null {
-  const slug = designer
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-  return slug && slug !== "non_branded" ? `brand_${slug}` : null;
+export function productLine(designer: string, name: string): string {
+  const brand = comparable(designer) === "nonbranded" ? "" : designer;
+  const line = comparable(name).includes(comparable(brand)) ? name : `${brand} ${name}`;
+  return line
+    .replace(/\(copy\)/gi, " ")
+    .replace(/\bL\/S\b/gi, "Long Sleeve")
+    .replace(/×/g, "x")
+    .replace(/["“”‘()（）/]/g, " ")
+    // Apostrophes stay inside a word and go when they are quotation marks.
+    // (No lookbehind: Safari before 16.4 refuses the whole bundle over one.)
+    .replace(/(^|[^\p{L}\d])['’]/gu, "$1 ")
+    .replace(/['’](?![\p{L}\d])/gu, " ")
+    // A dash on its own is a pause in the middle of a name.
+    .replace(/\s[-–]\s/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /**
- * The folder a cue's recording is kept in: one per language, except for
- * brands. A brand's name is the same word in all three, so one clip serves.
+ * The cue for a piece, derived from what is said rather than from the product's
+ * id, so that two listings of the same piece share one recording. One without a
+ * recording is spoken live.
+ */
+export function titleCue(designer: string, name: string): TitleCueId | null {
+  const slug = productLine(designer, name)
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  return slug ? `title_${slug}` : null;
+}
+
+/**
+ * The folder a cue's recording is kept in: one per language, except for product
+ * titles, which are the same words in all three.
  */
 export const clipFolder = (cueId: string, lang: string): string =>
-  cueId.startsWith("brand_") ? "brands" : lang;
+  cueId.startsWith("title_") ? "titles" : lang;
 
 /** Where a pre-generated clip sits, relative to the site root. */
 export function pregeneratedUrl(cueId: string, lang: string): string {
