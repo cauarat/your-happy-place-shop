@@ -123,14 +123,16 @@ const ProductCard = ({ product, index, isFeatured }: { product: Product, index?:
       </div>
       );})()}
       <div className="flex flex-col mt-3 space-y-1 w-full text-left">
-        <p className="text-[11px] md:text-[12px] text-black font-semibold uppercase tracking-widest leading-none">
+        <p className="text-[11px] md:text-[12px] text-black font-semibold uppercase tracking-widest leading-none text-center">
           {product.designer}
         </p>
-        <p className="text-[11px] md:text-[12px] text-[#555] font-normal leading-tight line-clamp-2 min-h-[2.2em]">
+        {/* Shrink-to-fit box, centred: a title that fits on one line sits under
+            the brand, one that wraps fills the card and reads left-aligned. */}
+        <p className="w-fit max-w-full mx-auto text-[11px] md:text-[12px] text-[#555] font-normal leading-tight line-clamp-2 min-h-[2.2em]">
           {t(product.name)}
         </p>
         {getDesignSettings().showPrices !== false && (
-          <p className="text-[11px] md:text-[12px] text-black pt-1 font-medium tracking-wide flex items-center gap-1.5 leading-none">
+          <p className="text-[11px] md:text-[12px] text-black pt-1 font-medium tracking-wide flex items-center justify-center gap-1.5 leading-none">
             <span>{formatPrice(product.price)}</span>
             {product.oldPrice && (
               <span className="text-[#999] line-through text-[10px] md:text-[11px]">
