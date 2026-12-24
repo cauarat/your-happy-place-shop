@@ -557,5 +557,205 @@
     "voiceId": "unknown",
     "model": "unknown",
     "source": "manual (uploaded, split from one recording)"
+  },
+  "titles/title_audemars_piguet_royal_pop_dark_blue": {
+    "text": "Audemars Piguet Royal Pop Dark Blue.",
+    "source": "manual"
+  },
+  "titles/title_audemars_piguet_royal_pop_all_white": {
+    "text": "Audemars Piguet Royal Pop All White.",
+    "source": "manual"
+  },
+  "titles/title_audemars_piguet_royal_pop_dark_green": {
+    "text": "Audemars Piguet Royal Pop Dark Green.",
+    "source": "manual"
+  },
+  "titles/title_audemars_piguet_royal_pop_pink": {
+    "text": "Audemars Piguet Royal Pop Pink.",
+    "source": "manual"
+  },
+  "titles/title_audemars_piguet_royal_pop_blue_green": {
+    "text": "Audemars Piguet Royal Pop Blue Green.",
+    "source": "manual"
+  },
+  "titles/title_audemars_piguet_royal_pop_yellow_pink": {
+    "text": "Audemars Piguet Royal Pop Yellow Pink.",
+    "source": "manual"
+  },
+  "titles/title_audemars_piguet_royal_pop_blue": {
+    "text": "Audemars Piguet Royal Pop Blue.",
+    "source": "manual"
+  },
+  "titles/title_tudor_x_vans_sk8_low_reissue_sf_java_turtledove": {
+    "text": "Tudor x Vans Sk8-Low Reissue SF Java Turtledove.",
+    "source": "manual"
+  },
+  "titles/title_vans_style_36_decon_surf_white": {
+    "text": "Vans Style 36 Decon Surf White.",
+    "source": "manual"
+  },
+  "titles/title_vans_sk8_low_contrast_black_white": {
+    "text": "Vans Sk8-Low Contrast Black White.",
+    "source": "manual"
+  },
+  "titles/title_vans_style_36_decon_sf_shoes_grey_white": {
+    "text": "Vans Style 36 Decon Sf Shoes Grey White.",
+    "source": "manual"
+  },
+  "titles/title_vans_sk8_low_snake_marshmallow": {
+    "text": "Vans Sk8 low Snake Marshmallow.",
+    "source": "manual"
+  },
+  "titles/title_vans_style_36_decon_sf_pink": {
+    "text": "Vans Style 36 Decon Sf Pink.",
+    "source": "manual"
+  },
+  "titles/title_vans_style_36_decon_sf_shoes_orange": {
+    "text": "Vans Style 36 Decon Sf Shoes Orange.",
+    "source": "manual"
+  },
+  "titles/title_vans_style_36_sf_two_tone_salt_wash": {
+    "text": "Vans Style 36 SF Two Tone Salt Wash.",
+    "source": "manual"
+  },
+  "titles/title_vans_style_36_sf_stripe_black_2019": {
+    "text": "Vans Style 36 SF Stripe Black 2019.",
+    "source": "manual"
+  },
+  "titles/title_vans_style_36_decon_sf_black": {
+    "text": "Vans Style 36 Decon SF Black.",
+    "source": "manual"
+  },
+  "titles/title_vans_classic_slip_on_checkerboard": {
+    "text": "Vans Classic Slip-On Checkerboard.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_primary_check_white_black": {
+    "text": "Vans Old Skool Primary Check White Black.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_black_white": {
+    "text": "Vans Old Skool Black White.",
+    "source": "manual"
+  },
+  "titles/title_vans_authentic_golden_coast": {
+    "text": "Vans Authentic Golden Coast.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_premium_charms_red_black": {
+    "text": "Vans Old Skool Premium Charms Red Black.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_premium_charms_black_grey": {
+    "text": "Vans Old Skool Premium Charms Black Grey.",
+    "source": "manual"
+  },
+  "titles/title_vans_lx_old_skool_36_gemstone_mushroom": {
+    "text": "Vans LX Old Skool 36 Gemstone Mushroom.",
+    "source": "manual"
+  },
+  "titles/title_satoshi_nakamoto_x_vans_era_95_brown_white_turquoise": {
+    "text": "Satoshi Nakamoto x Vans Era 95 Brown White Turquoise.",
+    "source": "manual"
+  },
+  "titles/title_vans_sk8_low_rice_black": {
+    "text": "Vans Sk8 low Rice Black.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_lx_pearlized_pack_fuchsia_red": {
+    "text": "Vans Old Skool 36 LX Pearlized Pack Fuchsia Red.",
+    "source": "manual"
+  },
+  "titles/title_vans_skate_classics_sk8_hi_retro_skateboarding_shoes_black": {
+    "text": "Vans Skate Classics SK8 HI Retro Skateboarding Shoes Black.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_lx_souvenir_pack_black": {
+    "text": "Vans Old Skool 36 LX Souvenir Pack Black.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_lx_souvenir_pack_burgundy": {
+    "text": "Vans Old Skool 36 LX Souvenir Pack Burgundy.",
+    "source": "manual"
+  },
+  "titles/title_vans_authentic_44_dx_green": {
+    "text": "Vans Authentic 44 DX Green.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_lx_souvenir_pack_blue": {
+    "text": "Vans Old Skool 36 LX Souvenir Pack Blue.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_lx_souvenir_pack_warm_brown": {
+    "text": "Vans Old Skool 36 LX Souvenir Pack Warm Brown.",
+    "source": "manual"
+  },
+  "titles/title_vans_lx_old_skool_36_pearlized_pack_vintage_cocoa_brown": {
+    "text": "Vans LX Old Skool 36 Pearlized Pack Vintage Cocoa Brown.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_lx_pearlized_pack_black_navy": {
+    "text": "Vans Old Skool 36 LX Pearlized Pack Black Navy.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_pearlized_pack_brown": {
+    "text": "Vans Old Skool 36 Pearlized Pack Brown.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_lx_souvenir_pack_pink": {
+    "text": "Vans Old Skool 36 LX Souvenir Pack Pink.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_pearlized_pack_marshmallow_white": {
+    "text": "Vans Old Skool 36 Pearlized Pack Marshmallow White.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_pearlized_pack_black": {
+    "text": "Vans Old Skool 36 Pearlized Pack Black.",
+    "source": "manual"
+  },
+  "titles/title_vans_old_skool_36_lx_pearlized_pack_marshmallow": {
+    "text": "Vans Old Skool 36 LX Pearlized Pack Marshmallow.",
+    "source": "manual"
+  },
+  "titles/title_vans_premium_old_skool_knit_true_white_beige": {
+    "text": "Vans Premium Old Skool Knit True White Beige.",
+    "source": "manual"
+  },
+  "titles/title_vans_style_36_decon_sf_black_white": {
+    "text": "Vans Style 36 Decon Sf Black White.",
+    "source": "manual"
+  },
+  "titles/title_vans_authentic_44_dx_og_leopard": {
+    "text": "Vans Authentic 44 DX OG Leopard.",
+    "source": "manual"
+  },
+  "titles/title_vans_sk8_hi_black_white": {
+    "text": "Vans Sk8-Hi Black White.",
+    "source": "manual"
+  },
+  "titles/title_vans_authentic_44_dx_anaheim_factory_pink_neon": {
+    "text": "Vans Authentic 44 DX Anaheim Factory Pink Neon.",
+    "source": "manual"
+  },
+  "titles/title_vans_authentic_33_dx_gold_orange": {
+    "text": "Vans Authentic 33 DX Gold Orange.",
+    "source": "manual"
+  },
+  "titles/title_vans_authentic_44_dx_anaheim_factory_racing_red": {
+    "text": "Vans Authentic 44 DX Anaheim Factory Racing Red.",
+    "source": "manual"
+  },
+  "titles/title_vans_authentic_44_dx_anaheim_factory": {
+    "text": "Vans Authentic 44 DX Anaheim Factory.",
+    "source": "manual"
+  },
+  "titles/title_vans_authentic_44_dx_orange_white": {
+    "text": "Vans Authentic 44 DX Orange White.",
+    "source": "manual"
+  },
+  "titles/title_vans_authentic_44_dx_anaheim_factory_navy": {
+    "text": "Vans Authentic 44 DX Anaheim Factory Navy.",
+    "source": "manual"
   }
 }
