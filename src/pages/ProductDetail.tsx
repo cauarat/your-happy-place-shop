@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import ProductTour from "@/components/ProductTour";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { getProducts, getDesignSettings } from "@/lib/store";
@@ -9,6 +9,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useCart } from "@/contexts/CartContext";
 import { useVoiceAssistant } from "@/contexts/VoiceAssistantContext";
 import { computeCropStyles, aspectFor, aspectClassFor } from "@/lib/cropUtils";
+
+/** How far from the top of the window the description must stay, in pixels, to
+ *  leave the "back to catalogue" link clear. */
+const HEADER_CLEARANCE = 104;
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -47,6 +51,21 @@ const ProductDetail = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, speak]);
 
+  // On desktop the description centres on the same line as the favourites
+  // button. A few pieces have a text too long for that: centred, it would run up
+  // into the page header, so those stay hung from the top of the column.
+  const descriptionRef = useRef<HTMLDivElement>(null);
+  const [descriptionFits, setDescriptionFits] = useState(true);
+  useLayoutEffect(() => {
+    const check = () => {
+      const height = descriptionRef.current?.offsetHeight ?? 0;
+      setDescriptionFits(window.innerHeight / 2 - height / 2 >= HEADER_CLEARANCE);
+    };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, [product, language]);
+
   if (!product) return null;
 
   const shoeSizes = ["40", "41", "42", "43", "44"];
@@ -80,8 +99,12 @@ const ProductDetail = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_2fr_1fr] gap-10 md:gap-16 items-start">
           {/* Left Column: Description */}
-          <div data-tour="product-description" className="order-3 lg:order-none space-y-8 lg:sticky lg:top-32 h-fit mt-4 lg:mt-0">
-            <div className="space-y-6 text-sm leading-relaxed text-foreground/80">
+          <div className={`order-3 lg:order-none mt-4 lg:mt-0 lg:sticky ${descriptionFits ? 'lg:top-1/2 lg:h-0' : 'lg:top-32 h-fit'}`}>
+            <div
+              ref={descriptionRef}
+              data-tour="product-description"
+              className={`space-y-6 text-sm leading-relaxed text-foreground/80 ${descriptionFits ? 'lg:-translate-y-1/2' : ''}`}
+            >
               <p className="font-medium uppercase text-[10px] tracking-widest text-muted-foreground">{t('description')}</p>
               <div className="whitespace-pre-wrap">
                 {product.description ? t(product.description) : t('default_description').replace('{product}', t(product.name)).replace('{designer}', product.designer)}
@@ -139,91 +162,94 @@ const ProductDetail = () => {
             })}
           </div>
 
-          {/* Right Column: Checkout */}
-          <div data-tour="product-checkout" className="order-2 lg:order-none space-y-8 md:space-y-10 lg:sticky lg:top-1/2 lg:-translate-y-1/2 h-fit">
-            {getDesignSettings().showPrices !== false && (
-              <div>
-                <div className="flex flex-col gap-1 mb-6">
-                  <span className="text-xl font-medium">${product.price.toFixed(2)} USD</span>
-                  {product.oldPrice && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-muted-foreground line-through">${product.oldPrice.toFixed(2)} USD</span>
-                      <span className="text-[10px] uppercase tracking-widest text-destructive">
-                        Save {Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
-                      </span>
-                    </div>
+          {/* Right Column: Checkout. Hung from its last item, the button, whose
+              middle (half of h-14) sits on the line the description centres on. */}
+          <div className="order-2 lg:order-none lg:sticky lg:top-1/2 lg:h-0">
+            <div data-tour="product-checkout" className="space-y-8 md:space-y-10 h-fit lg:absolute lg:inset-x-0 lg:bottom-0 lg:translate-y-7">
+              {getDesignSettings().showPrices !== false && (
+                <div>
+                  <div className="flex flex-col gap-1 mb-6">
+                    <span className="text-xl font-medium">${product.price.toFixed(2)} USD</span>
+                    {product.oldPrice && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground line-through">${product.oldPrice.toFixed(2)} USD</span>
+                        <span className="text-[10px] uppercase tracking-widest text-destructive">
+                          Save {Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+
+
+
+              {product.allowQuantity !== false && (
+                <div>
+                  <p className="text-[10px] uppercase font-bold tracking-widest mb-4">{t('quantity')}</p>
+                  <div className="flex items-center w-32 border border-border rounded-full overflow-hidden">
+                    <button 
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className="w-10 h-10 flex items-center justify-center hover:bg-secondary transition-colors"
+                    >
+                      <Minus className="w-3 h-3" />
+                    </button>
+                    <span className="flex-1 text-center text-xs">{quantity}</span>
+                    <button 
+                      onClick={() => setQuantity(quantity + 1)}
+                      className="w-10 h-10 flex items-center justify-center hover:bg-secondary transition-colors"
+                    >
+                      <Plus className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <button 
+                onClick={() => {
+                  if (isFavorited) {
+                    navigate("/cart");
+                  } else {
+                    addToCart(product, quantity, selectedSize);
+                    setIsFavorited(true);
+                  }
+                }}
+                className={`w-full h-14 rounded-full uppercase text-[11px] font-bold tracking-[0.2em] flex items-center justify-center transition-all duration-500 relative overflow-hidden ${
+                  isFavorited 
+                    ? 'bg-red-500 text-white shadow-[0_0_20px_rgba(239,68,68,0.4)]' 
+                    : 'bg-primary text-primary-foreground hover:opacity-90'
+                }`}
+              >
+                <AnimatePresence mode="wait">
+                  {isFavorited ? (
+                    <motion.div
+                      key="favorited"
+                      initial={{ y: 20, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -20, opacity: 0 }}
+                      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                      className="flex items-center gap-2"
+                    >
+                      <Heart className="w-4 h-4 fill-current" />
+                      {t('added_to_favorites')}
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="add-to-favorites"
+                      initial={{ y: 20, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -20, opacity: 0 }}
+                      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                      className="flex items-center gap-2"
+                    >
+                      <Heart className="w-4 h-4" />
+                      {t('add_to_favorites')}
+                    </motion.div>
                   )}
-                </div>
-              </div>
-            )}
-
-
-
-
-            {product.allowQuantity !== false && (
-              <div>
-                <p className="text-[10px] uppercase font-bold tracking-widest mb-4">{t('quantity')}</p>
-                <div className="flex items-center w-32 border border-border rounded-full overflow-hidden">
-                  <button 
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="w-10 h-10 flex items-center justify-center hover:bg-secondary transition-colors"
-                  >
-                    <Minus className="w-3 h-3" />
-                  </button>
-                  <span className="flex-1 text-center text-xs">{quantity}</span>
-                  <button 
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="w-10 h-10 flex items-center justify-center hover:bg-secondary transition-colors"
-                  >
-                    <Plus className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <button 
-              onClick={() => {
-                if (isFavorited) {
-                  navigate("/cart");
-                } else {
-                  addToCart(product, quantity, selectedSize);
-                  setIsFavorited(true);
-                }
-              }}
-              className={`w-full h-14 rounded-full uppercase text-[11px] font-bold tracking-[0.2em] flex items-center justify-center transition-all duration-500 relative overflow-hidden ${
-                isFavorited 
-                  ? 'bg-red-500 text-white shadow-[0_0_20px_rgba(239,68,68,0.4)]' 
-                  : 'bg-primary text-primary-foreground hover:opacity-90'
-              }`}
-            >
-              <AnimatePresence mode="wait">
-                {isFavorited ? (
-                  <motion.div
-                    key="favorited"
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -20, opacity: 0 }}
-                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex items-center gap-2"
-                  >
-                    <Heart className="w-4 h-4 fill-current" />
-                    {t('added_to_favorites')}
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="add-to-favorites"
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -20, opacity: 0 }}
-                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                    className="flex items-center gap-2"
-                  >
-                    <Heart className="w-4 h-4" />
-                    {t('add_to_favorites')}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </button>
+                </AnimatePresence>
+              </button>
+            </div>
           </div>
         </div>
       </main>
