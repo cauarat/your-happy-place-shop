@@ -122,13 +122,13 @@ const ProductCard = ({ product, index, isFeatured }: { product: Product, index?:
         </button>
       </div>
       );})()}
-      <div className="flex flex-col mt-3 space-y-1 w-full text-left">
-        <p className="text-[11px] md:text-[12px] text-black font-semibold uppercase tracking-widest leading-none text-center">
+      <div className="flex flex-col mt-3 space-y-1 w-full text-center">
+        <p className="text-[11px] md:text-[12px] text-black font-semibold uppercase tracking-widest leading-none">
           {product.designer}
         </p>
-        {/* Shrink-to-fit box, centred: a title that fits on one line sits under
-            the brand, one that wraps fills the card and reads left-aligned. */}
-        <p className="w-fit max-w-full mx-auto text-[11px] md:text-[12px] text-[#555] font-normal leading-tight line-clamp-2 min-h-[2.2em]">
+        {/* Balanced so a title that wraps splits into two lines of similar
+            width under the brand, not one full line and a leftover word. */}
+        <p className="px-2 text-balance text-[11px] md:text-[12px] text-[#555] font-normal leading-tight line-clamp-2 min-h-[2.2em]">
           {t(product.name)}
         </p>
         {getDesignSettings().showPrices !== false && (
