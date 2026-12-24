@@ -246,7 +246,7 @@ autoplay policy.
 **2. Piper** — a neural model running in the browser via
 [`@diffusionstudio/vits-web`](https://www.npmjs.com/package/@diffusionstudio/vits-web)
 (MIT). Free, unlimited, private — nothing leaves the device. It is the only engine
-that can say a sentence nobody recorded: a shopper's name, a category, a product.
+that can say a sentence nobody recorded: a shopper's name, a product.
 Fetches a ~60&nbsp;MB model per language on first use, keeps it in OPFS, and never
 pays for it again. The download starts only after the visitor's first interaction,
 at idle, so it never competes with the catalogue for bandwidth.
@@ -268,7 +268,8 @@ npm run voice:build -- --lang=PT   # one language only
 
 Needs `ELEVENLABS_API_KEY` in `.env` (git-ignored, no `VITE_` prefix — that prefix
 is what would publish the key in the browser bundle). Only lines whose wording
-actually changed are re-recorded, and lines no longer spoken are deleted.
+actually changed are re-recorded, and lines no longer spoken are deleted. Clips with a
+`source` in the manifest were recorded by hand and are never replaced.
 
 ### Where things live
 

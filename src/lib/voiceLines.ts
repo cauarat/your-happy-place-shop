@@ -110,6 +110,36 @@ export const VOICE_CUES = {
   greeting_morning: ["voice_greeting_morning", "voice_choose_language"],
   greeting_afternoon: ["voice_greeting_afternoon", "voice_choose_language"],
   greeting_evening: ["voice_greeting_evening", "voice_choose_language"],
+
+  // ── Answers to a tap ──────────────────────────────────────────────────
+  // Deliberately without the product's name or the number of pieces: a line
+  // that never varies is one that can be recorded, and both are already on
+  // screen when it plays.
+  favorited: ["voice_favorited"],
+  unfavorited: ["voice_unfavorited"],
+
+  // One per department, reached through `categoryCue`.
+  category_all: ["voice_all_categories"],
+  category_empty: ["voice_empty_category"],
+  category_footwear: ["footwear"],
+  category_t_shirt: ["t-shirt"],
+  category_tank_top: ["tank top"],
+  category_accessories: ["accessories"],
+  category_bags: ["bags"],
+  category_caps: ["caps"],
+  category_hoodies: ["hoodies"],
+  category_jackets: ["jackets"],
+  category_long_sleeve: ["voice_long_sleeve"],
+  category_objects: ["objects"],
+  category_pants: ["pants"],
+  category_polo: ["polo"],
+  category_puffer_jacket: ["puffer jacket"],
+  category_set: ["set"],
+  category_shirt: ["voice_shirt"],
+  category_shorts: ["shorts"],
+  category_sweater: ["voice_sweater"],
+  category_vest: ["vest"],
+  category_zip_up: ["voice_zip_up"],
 } as const satisfies Record<string, CuePart[]>;
 
 /**
@@ -326,6 +356,15 @@ export function greetingCueForHour(
   if (hour >= 5 && hour < 12) return "greeting_morning";
   if (hour >= 12 && hour < 18) return "greeting_afternoon";
   return "greeting_evening";
+}
+
+/**
+ * The cue that names a department, or null for one without a line of its own —
+ * categories can be created in the admin panel, and those are spoken live.
+ */
+export function categoryCue(category: string): VoiceCueId | null {
+  const id = `category_${category.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`;
+  return Object.prototype.hasOwnProperty.call(VOICE_CUES, id) ? (id as VoiceCueId) : null;
 }
 
 /** Where a pre-generated clip sits, relative to the site root. */

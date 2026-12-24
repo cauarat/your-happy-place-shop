@@ -6,8 +6,10 @@ import {
   sanitizeForSpeech,
   VOICE_CUES,
   greetingCueForHour,
+  categoryCue,
 } from "@/lib/voiceLines";
 import { translations, LANGUAGES } from "@/contexts/LanguageContext";
+import catalog from "@/data/catalog.json";
 
 describe("sanitizeForSpeech", () => {
   it("strips the emoji the site's titles are decorated with", () => {
@@ -135,6 +137,19 @@ describe("greetingCueForHour", () => {
     expect(greetingCueForHour(17)).toBe("greeting_afternoon");
     expect(greetingCueForHour(18)).toBe("greeting_evening");
     expect(greetingCueForHour(4)).toBe("greeting_evening");
+  });
+});
+
+describe("categoryCue", () => {
+  it("has a line for every department in the catalogue", () => {
+    const categories = new Set((catalog as { category: string }[]).map((p) => p.category));
+    for (const category of ["All", ...categories]) {
+      expect(categoryCue(category), category).not.toBeNull();
+    }
+  });
+
+  it("answers null for a category made up in the admin panel", () => {
+    expect(categoryCue("Meias")).toBeNull();
   });
 });
 
