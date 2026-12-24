@@ -419,5 +419,143 @@
     "model": "eleven_multilingual_v2",
     "settings": "s75-sim50-nostyle-noboost",
     "source": "vibi.pro (manual)"
+  },
+  "PT/favorited": {
+    "text": "Adicionado aos seus favoritos.",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/unfavorited": {
+    "text": "Removido dos seus favoritos.",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_all": {
+    "text": "O catálogo inteiro",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_empty": {
+    "text": "Nada por aqui no momento.",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_footwear": {
+    "text": "Calçados",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_t_shirt": {
+    "text": "Camisetas",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_tank_top": {
+    "text": "Regatas",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_accessories": {
+    "text": "Acessórios",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_bags": {
+    "text": "Bolsas",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_caps": {
+    "text": "Bonés",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_hoodies": {
+    "text": "Moletons",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_jackets": {
+    "text": "Jaquetas",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_long_sleeve": {
+    "text": "Mangas longas",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_objects": {
+    "text": "Objetos",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_pants": {
+    "text": "Calças",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_polo": {
+    "text": "Polo",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_puffer_jacket": {
+    "text": "Jaqueta Puffer",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_set": {
+    "text": "Conjuntos",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_shirt": {
+    "text": "Camisas",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_shorts": {
+    "text": "Shorts",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_sweater": {
+    "text": "Suéteres",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_vest": {
+    "text": "Coletes",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
+  },
+  "PT/category_zip_up": {
+    "text": "Moletons com zíper",
+    "voiceId": "unknown",
+    "model": "unknown",
+    "source": "manual (uploaded, split from one recording)"
   }
 }
