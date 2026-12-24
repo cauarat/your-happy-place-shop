@@ -25,7 +25,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
-import { X, Newspaper, ChevronDown, ChevronUp, SlidersHorizontal, Package, MessageSquare, Send, CheckCircle } from "lucide-react";
+import { X, Newspaper, ChevronDown, SlidersHorizontal, Package, MessageSquare, Send, CheckCircle } from "lucide-react";
 
 /* Shared slide-down animation config — mirrors LanguageSwitcher */
 const dropdownVariants = {
@@ -536,17 +536,11 @@ const Index = () => {
           <div className="relative flex items-center justify-center px-3 sm:px-6 lg:px-10 py-1 w-full pointer-events-auto">
             <button 
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="flex items-center justify-center gap-1.5 overflow-hidden w-full max-w-[75%] sm:max-w-[85%] mx-auto hover:opacity-70 transition-opacity cursor-pointer group"
+              className="flex items-center justify-center overflow-hidden w-full max-w-[75%] sm:max-w-[85%] mx-auto hover:opacity-70 transition-opacity cursor-pointer"
             >
               <span className="text-[11px] sm:text-xs font-semibold tracking-widest uppercase truncate text-black text-center">
                 {topBarLabel}
               </span>
-              <motion.div
-                animate={{ rotate: isScrolled ? 0 : 90 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-              >
-                <ChevronUp size={14} strokeWidth={2.5} className="text-black/60 group-hover:text-black transition-colors" />
-              </motion.div>
             </button>
             {/* Clear Filters Button (only if filters are active) */}
             {(category !== "All" || designer !== "All" || showSaleOnly || searchQuery.trim() || selectedColor || selectedDesigner) && (
