@@ -24,6 +24,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { softLanding } from "@/lib/softLanding";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { X, Newspaper, ChevronDown, ChevronUp, SlidersHorizontal, Package, MessageSquare, Send, CheckCircle } from "lucide-react";
 
@@ -843,6 +844,7 @@ const Index = () => {
                               align: "start",
                               dragFree: true,
                             }}
+                            plugins={[softLanding()]}
                             className="w-full"
                           >
                             <CarouselContent className="-ml-1 sm:-ml-2 lg:-ml-4">
