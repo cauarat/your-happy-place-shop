@@ -37,7 +37,18 @@ const MANIFEST_PATH = join(OUT_DIR, "manifest.json");
 
 type Manifest = Record<
   string,
-  { text: string; voiceId: string; model: string; settings?: string }
+  {
+    text: string;
+    voiceId: string;
+    model: string;
+    settings?: string;
+    /**
+     * Set on clips recorded by hand. This script never replaces those: their
+     * wording and voice differ from the code on purpose. Delete the manifest
+     * entry to have one generated instead.
+     */
+    source?: string;
+  }
 >;
 
 /**
@@ -141,10 +152,11 @@ function dryRun(voiceId: string, langs: Language[]) {
       langTotal += text.length;
       const record = manifest[`${lang}/${cueId}`];
       const current =
-        record?.text === text &&
-        record.voiceId === voiceId &&
-        record.model === MODEL_PREGENERATED &&
-        record.settings === VOICE_SETTINGS_ID;
+        (record?.source && existsSync(join(OUT_DIR, lang, `${cueId}.mp3`))) ||
+        (record?.text === text &&
+          record.voiceId === voiceId &&
+          record.model === MODEL_PREGENERATED &&
+          record.settings === VOICE_SETTINGS_ID);
       if (!current) newChars += text.length;
     }
     total += langTotal;
@@ -220,10 +232,11 @@ async function main() {
 
       if (
         existsSync(filePath) &&
-        record?.text === text &&
-        record.voiceId === voiceId &&
-        record.model === MODEL_PREGENERATED &&
-        record.settings === VOICE_SETTINGS_ID
+        (record?.source ||
+          (record?.text === text &&
+            record.voiceId === voiceId &&
+            record.model === MODEL_PREGENERATED &&
+            record.settings === VOICE_SETTINGS_ID))
       ) {
         unchanged += 1;
         continue;

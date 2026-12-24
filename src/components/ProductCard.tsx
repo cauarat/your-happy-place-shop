@@ -13,7 +13,7 @@ import { toast } from "sonner";
 const ProductCard = ({ product, index, isFeatured }: { product: Product, index?: number, isFeatured?: boolean }) => {
   const { t } = useLanguage();
   const { items, addToCart, removeFromCart } = useCart();
-  const { speak } = useVoiceAssistant();
+  const { speakCue } = useVoiceAssistant();
   
   const cartItems = items.filter(item => item.product.id === product.id);
   const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -35,13 +35,12 @@ const ProductCard = ({ product, index, isFeatured }: { product: Product, index?:
       // Add product with quantity 1 and default size null
       addToCart(product, 1, (product as any).sizes?.[0] || null);
       toast.success(`${product.name} adicionado à sacola / favoritos`);
-      // The piece is named first so it is clear which card answered — on a grid
-      // of near-identical shoes, "added to favorites" on its own tells you
-      // nothing about which one you actually tapped.
-      speak({ text: `${product.designer}. ${product.name}. ${t("voice_favorited")}` });
+      // The toast names the piece; the voice only confirms, so that the line is
+      // the same every time and can play from a recording.
+      speakCue("favorited");
     } else {
       cartItems.forEach(item => removeFromCart(item.id));
-      speak({ text: t("voice_unfavorited") });
+      speakCue("unfavorited");
     }
   };
   
