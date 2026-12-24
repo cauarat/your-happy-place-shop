@@ -822,28 +822,45 @@ const Index = () => {
                         transition={{ duration: 0.4, delay: sectionIndex * 0.08 + 0.12 }}
                         className="w-full mb-0 relative group"
                       >
-                        <Carousel
-                          opts={{
-                            align: "start",
-                            dragFree: true,
-                          }}
-                          className="w-full"
-                        >
-                          <CarouselContent className="-ml-1 sm:-ml-2 lg:-ml-4">
-                            {brandProducts.map((product, i) => (
-                              <CarouselItem key={product.id} className="pl-1 sm:pl-2 lg:pl-4 basis-1/2 md:basis-1/4">
-                                <motion.div
-                                  initial={{ opacity: 0, y: 15 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  transition={{ duration: 0.35, delay: i * 0.04 }}
-                                  className="h-full"
-                                >
-                                  <ProductCard product={product} index={sectionIndex * 10 + i} isFeatured={false} />
-                                </motion.div>
-                              </CarouselItem>
-                            ))}
-                          </CarouselContent>
-                        </Carousel>
+                        {brandProducts.length === 1 ? (
+                          // A brand with a single piece has nothing to scroll
+                          // through, so the card sits centred under its title
+                          // instead of hanging off the left edge. Same width
+                          // as one carousel slot, so it matches its neighbours.
+                          <div className="flex justify-center">
+                            <motion.div
+                              initial={{ opacity: 0, y: 15 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.35 }}
+                              className="w-1/2 md:w-1/4"
+                            >
+                              <ProductCard product={brandProducts[0]} index={sectionIndex * 10} isFeatured={false} />
+                            </motion.div>
+                          </div>
+                        ) : (
+                          <Carousel
+                            opts={{
+                              align: "start",
+                              dragFree: true,
+                            }}
+                            className="w-full"
+                          >
+                            <CarouselContent className="-ml-1 sm:-ml-2 lg:-ml-4">
+                              {brandProducts.map((product, i) => (
+                                <CarouselItem key={product.id} className="pl-1 sm:pl-2 lg:pl-4 basis-1/2 md:basis-1/4">
+                                  <motion.div
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.35, delay: i * 0.04 }}
+                                    className="h-full"
+                                  >
+                                    <ProductCard product={product} index={sectionIndex * 10 + i} isFeatured={false} />
+                                  </motion.div>
+                                </CarouselItem>
+                              ))}
+                            </CarouselContent>
+                          </Carousel>
+                        )}
                       </motion.div>
                     </section>
                   ))}
