@@ -54,6 +54,10 @@ export interface ScrollMorphHeroProps {
   // behind is painting the surface itself — an opaque stage would sit on top
   // of it for the whole runway and the page's colour would never show.
   stageClassName?: string;
+  // Open straight on the revealed screen, already settled: no entrance flight,
+  // no smoothing catching up from the top. For a visitor coming back from the
+  // login page, who left from this screen and should find it as they left it.
+  startRevealed?: boolean;
 }
 
 const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;
@@ -199,12 +203,13 @@ export function ScrollMorphHero({
   className,
   backdrop,
   stageClassName = "bg-background",
+  startRevealed = false,
 }: ScrollMorphHeroProps) {
   // The runway is the tall element the page scrolls through; the stage is the
   // sticky screen inside it that everything is drawn on.
   const runwayRef = React.useRef<HTMLDivElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = React.useState<ScrollMorphPhase>("entrance");
+  const [phase, setPhase] = React.useState<ScrollMorphPhase>(startRevealed ? "resting" : "entrance");
   // Which icon is currently naming itself. One at a time: tapping a second
   // icon moves the name to it rather than leaving a trail of open labels.
   const [namedIcon, setNamedIcon] = React.useState<number | null>(null);
@@ -329,6 +334,20 @@ export function ScrollMorphHero({
   // On mobile, skip the spring too: touch scrolling has no discrete wheel
   // steps to smooth out, and the spring's per-frame recalculation is a
   // meaningful cost on a phone's GPU compositor.
+  // Opening on the revealed screen, the page is scrolled there before the first
+  // paint; the spring is put on that spot rather than left to travel to it
+  // from the top, which would replay the whole gather in a few frames.
+  const settledRef = React.useRef(!startRevealed);
+  const settle = React.useCallback(
+    (v: number) => {
+      if (settledRef.current || v <= 0) return;
+      settledRef.current = true;
+      smoothProgress.jump(v);
+    },
+    [smoothProgress]
+  );
+  useMotionValueEvent(scrollYProgress, "change", settle);
+  React.useEffect(() => settle(scrollYProgress.get()), [settle, scrollYProgress]);
   const progress = reduceMotion || mobile ? scrollYProgress : smoothProgress;
 
   // Everything below is a motion value derived from that one, not React state.
@@ -466,7 +485,9 @@ export function ScrollMorphHero({
             aria-hidden="true"
             // Its own entrance, after the icons (see BACKDROP_*). A wrapper, so
             // the scroll-driven scale and opacity below stay untouched.
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 36, filter: "blur(6px)" }}
+            initial={
+              startRevealed ? false : reduceMotion ? { opacity: 0 } : { opacity: 0, y: 36, filter: "blur(6px)" }
+            }
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ delay: backdropDelay, duration: BACKDROP_RISE, ease: ENTRANCE_EASE }}
           >
@@ -654,7 +675,7 @@ export function ScrollMorphHero({
                 lag={((i * 0.37) % 1) * 0.12}
               >
                 <motion.div
-                  initial={{
+                  initial={startRevealed ? false : {
                     x: entrance.offset.x,
                     y: entrance.offset.y,
                     scale: 0.88,
