@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
@@ -9,6 +9,7 @@ import { useVoiceAssistant } from '@/contexts/VoiceAssistantContext';
 import VoiceToggle from '@/components/VoiceToggle';
 import { toast } from 'sonner';
 import { DURATION, EASE_SOFT } from '@/lib/motion';
+import { HandoffMorph, prefersReducedMotion, rectOf, type HandoffRect } from '@/components/MemberHandoff';
 
 const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
@@ -30,6 +31,37 @@ const Login = () => {
   const { session } = useAuth();
   const { t } = useLanguage();
   const { speakCue } = useVoiceAssistant();
+
+  // Arriving from "I'm already a member": that button is still on screen and
+  // turns into this page's "Sign in" button (see MemberHandoff), so the page is
+  // already opaque when it mounts instead of fading up from white.
+  const [handoff] = useState<HandoffRect | null>(() =>
+    prefersReducedMotion() ? null : ((location.state as { handoff?: HandoffRect } | null)?.handoff ?? null),
+  );
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const [handoffTo, setHandoffTo] = useState<HandoffRect | null>(null);
+  const [handoffDone, setHandoffDone] = useState(!handoff);
+  // The real button fades in through its own CSS transition, so the morphing
+  // copy stays on top of it a moment longer instead of leaving a gap.
+  const [morphGone, setMorphGone] = useState(!handoff);
+  useEffect(() => {
+    if (!handoffDone || morphGone) return;
+    const id = setTimeout(() => setMorphGone(true), 400);
+    return () => clearTimeout(id);
+  }, [handoffDone, morphGone]);
+  useLayoutEffect(() => {
+    if (!handoff) return;
+    window.scrollTo(0, 0);
+    if (submitRef.current) setHandoffTo(rectOf(submitRef.current));
+    else {
+      setHandoffDone(true);
+      setMorphGone(true);
+    }
+    // Played once: a reload or a return to this entry should not replay it.
+    const { handoff: _played, ...rest } = (location.state ?? {}) as Record<string, unknown>;
+    navigate(location.pathname, { replace: true, state: Object.keys(rest).length ? rest : null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Greets whoever lands here, the way the onboarding does. Someone reaching
   // this page has been here before — they are signing back in, not being
@@ -116,7 +148,7 @@ const Login = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={{ opacity: handoff ? 1 : 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.02 }}
       transition={{ duration: DURATION.screen, ease: EASE_SOFT }}
@@ -280,9 +312,10 @@ const Login = () => {
           </motion.div>
 
           <motion.button
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.65, duration: DURATION.content, ease: EASE_SOFT }}
+            ref={submitRef}
+            initial={handoff ? { opacity: 0, y: 0 } : { opacity: 0, y: 16 }}
+            animate={{ opacity: handoffDone ? 1 : 0, y: 0 }}
+            transition={handoff ? { duration: 0 } : { delay: 0.65, duration: DURATION.content, ease: EASE_SOFT }}
             type="submit"
             disabled={!canSubmit}
             className={`mt-5 w-full h-[56px] flex items-center justify-center rounded-[20px] font-medium tracking-wide text-[16px] transition-all duration-300 ${
@@ -295,6 +328,16 @@ const Login = () => {
           </motion.button>
         </form>
       </div>
+
+      {handoff && handoffTo && !morphGone && (
+        <HandoffMorph
+          from={handoff}
+          to={handoffTo}
+          fromLabel={t('onboarding_already_member')}
+          toLabel={t('login_cta')}
+          onDone={() => setHandoffDone(true)}
+        />
+      )}
 
       {/* Bottom rail: sign-up hand-off + back, clear of the iOS home indicator */}
       <motion.div

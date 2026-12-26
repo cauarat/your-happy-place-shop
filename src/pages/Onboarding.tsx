@@ -14,6 +14,8 @@ import { useLanguage, type Language } from '../contexts/LanguageContext';
 import { useOnboarding } from '../contexts/OnboardingContext';
 import { useVoiceAssistant } from '@/contexts/VoiceAssistantContext';
 import VoiceToggle from '@/components/VoiceToggle';
+import { HandoffVeil, VEIL_MS, prefersReducedMotion, rectOf, type HandoffRect } from '@/components/MemberHandoff';
+import { LoginPage } from '@/lib/routes';
 import { VOICE_CUES, greetingCueForHour } from '@/lib/voiceLines';
 import { useNarrateOnDwell } from '@/hooks/useNarrateOnDwell';
 import { designers as staticDesigners } from '../data/products';
@@ -690,6 +692,29 @@ const Onboarding = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
 
+  // "I'm already a member" hands off to the login page with an animation, so
+  // that page's code is fetched now, while the visitor is still here: the
+  // hand-off then never waits on the network or flashes an empty screen.
+  const [memberHandoff, setMemberHandoff] = useState<HandoffRect | null>(null);
+  useEffect(() => {
+    LoginPage.preload().catch(() => {});
+  }, []);
+  const goToLogin = (button: HTMLElement) => {
+    if (memberHandoff) return;
+    if (prefersReducedMotion()) {
+      navigate('/login');
+      return;
+    }
+    const from = rectOf(button);
+    setMemberHandoff(from);
+    // Wait for the dissolve, and for the page's code if it is somehow not here
+    // yet (the button stays on screen meanwhile, so it never looks blank).
+    Promise.all([
+      new Promise((done) => setTimeout(done, VEIL_MS)),
+      LoginPage.preload().catch(() => {}),
+    ]).then(() => navigate('/login', { state: { handoff: from } }));
+  };
+
   // ─── Chapter rail ───────────────────────────────────────────────────────
   // Five places on this page, in the order they are met. The rail says which
   // one you are in and carries you to any of the others on the site's own
@@ -1101,15 +1126,14 @@ const Onboarding = () => {
         >
           <div className="flex flex-col items-center justify-center w-full">
             <button
-              onClick={() => {
-                navigate('/login');
-              }}
+              onClick={(e) => goToLogin(e.currentTarget)}
               className="w-[220px] sm:w-[240px] flex items-center justify-center h-[50px] rounded-full hover:scale-[1.02] transition-all duration-500 active:scale-95 shadow-xl bg-foreground text-background shadow-black/10"
             >
               <span className="font-medium tracking-wide text-[15px]">
                 {t('onboarding_already_member')}
               </span>
             </button>
+            {memberHandoff && <HandoffVeil from={memberHandoff} label={t('onboarding_already_member')} />}
           </div>
         </ScrollMorphHero>
 

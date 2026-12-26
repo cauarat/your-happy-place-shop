@@ -12,6 +12,7 @@ import { CartProvider } from "./contexts/CartContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import AdminRoute from "./components/AdminRoute";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { LoginPage } from "./lib/routes";
 import { OnboardingProvider } from "./contexts/OnboardingContext";
 import { VoiceAssistantProvider } from "./contexts/VoiceAssistantContext";
 
@@ -29,7 +30,6 @@ const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const News = lazy(() => import("./pages/News.tsx"));
 const CommunityLooks = lazy(() => import("./pages/CommunityLooks.tsx"));
 const Onboarding = lazy(() => import("./pages/Onboarding.tsx"));
-const Login = lazy(() => import("./pages/Login.tsx"));
 const Cart = lazy(() => import("./pages/Cart.tsx"));
 const Checkout = lazy(() => import("./pages/Checkout.tsx"));
 const Success = lazy(() => import("./pages/Success.tsx"));
@@ -139,7 +139,7 @@ const App = () => {
                     <Routes>
                       <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
                       <Route path="/onboarding" element={<Onboarding />} />
-                      <Route path="/login" element={<Login />} />
+                      <Route path="/login" element={<LoginPage />} />
                       <Route path="/reset-password" element={<ResetPassword />} />
                       <Route path="/privacy" element={<LegalPage kind="privacy" />} />
                       <Route path="/terms" element={<LegalPage kind="terms" />} />
