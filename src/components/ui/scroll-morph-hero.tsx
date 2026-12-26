@@ -70,6 +70,12 @@ const ENTRANCE_TRAVEL = 0.9; // one icon's flight, from offscreen to settled
 // Decisive deceleration, no overshoot: the icons glide to a stop rather than
 // bouncing into place.
 const ENTRANCE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+// Then the backdrop (the globe) rises in, starting while the last icons are
+// still settling, and only once it is mostly there does the greeting arrive:
+// pieces, then the world they come from, then the words.
+const BACKDROP_OVERLAP = 0.5; // starts this far (as a share of one flight) into the last icon's flight
+const BACKDROP_RISE = 0.9; // the backdrop's own fade-and-rise
+const GREETING_AFTER_BACKDROP = 0.55; // the greeting waits this long into the backdrop's rise
 
 // The scattered -> circle -> content-reveal sequence is driven by the page's
 // own scroll position, not by a wheel/touch listener of our own. The hero is a
@@ -285,17 +291,18 @@ export function ScrollMorphHero({
   }, [icons, containerSize.width, containerSize.height, iconSize, reduceMotion]);
 
   // The flight itself is declarative, per icon (see the map below). This only
-  // waits for the last one to land before handing the screen over to the
-  // greeting and unlocking the scroll.
+  // works out when the backdrop follows the icons in, and waits for both before
+  // handing the screen over to the greeting and unlocking the scroll.
+  const lastRelease = entrances.reduce((latest, e) => Math.max(latest, e.delay), 0);
+  const backdropDelay = lastRelease + travelDuration * BACKDROP_OVERLAP;
   React.useEffect(() => {
     if (!containerSize.width) return;
-    const lastRelease = entrances.reduce((latest, e) => Math.max(latest, e.delay), 0);
     const timer = setTimeout(
       () => setPhase("resting"),
-      (lastRelease + travelDuration) * 1000
+      Math.max(lastRelease + travelDuration, backdropDelay + GREETING_AFTER_BACKDROP) * 1000
     );
     return () => clearTimeout(timer);
-  }, [entrances, containerSize.width, travelDuration]);
+  }, [lastRelease, backdropDelay, containerSize.width, travelDuration]);
 
   // --- Page scroll drives everything ---
   // Progress runs 0 -> 1 across the runway: 0 with its top at the top of the
@@ -454,7 +461,15 @@ export function ScrollMorphHero({
             Deliberately inert to pointer events — the canvas it usually holds
             would otherwise claim the touch that is meant to scroll the page. */}
         {backdrop && containerSize.width > 0 && (
-          <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+          <motion.div
+            className="absolute inset-0 z-0 pointer-events-none"
+            aria-hidden="true"
+            // Its own entrance, after the icons (see BACKDROP_*). A wrapper, so
+            // the scroll-driven scale and opacity below stay untouched.
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 36, filter: "blur(6px)" }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ delay: backdropDelay, duration: BACKDROP_RISE, ease: ENTRANCE_EASE }}
+          >
             <motion.div
               className="absolute left-1/2"
               style={{
@@ -469,7 +484,7 @@ export function ScrollMorphHero({
             >
               {backdrop}
             </motion.div>
-          </div>
+          </motion.div>
         )}
 
         {/* Intro copy — visible while the icons rest scattered, fades as scrolling begins */}
@@ -478,13 +493,16 @@ export function ScrollMorphHero({
               box carries the entrance (it arrives once, when the icons land),
               the inner one carries the scroll fade (a motion value, so it never
               re-renders). Nesting multiplies the two opacities for free. */}
+          {/* Each starts hidden (initial), or it would paint at full strength on
+              the first frame and only then fade out to wait for its turn. */}
           <motion.div
+            initial={{ opacity: 0, y: 12, filter: "blur(8px)" }}
             animate={
               phase === "resting"
                 ? { opacity: 1, y: 0, filter: "blur(0px)" }
                 : { opacity: 0, y: 12, filter: "blur(8px)" }
             }
-            transition={{ duration: 0.4 }}
+            transition={{ duration: DURATION.content, ease: EASE_SOFT }}
           >
             <motion.h1
               style={{ opacity: introTitleOpacity }}
@@ -495,8 +513,9 @@ export function ScrollMorphHero({
           </motion.div>
           {introSubtitle && (
             <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={phase === "resting" ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.4 }}
+              transition={{ duration: DURATION.content, delay: 0.12, ease: EASE_SOFT }}
               className="mt-5 max-w-sm text-sm md:text-base text-muted-foreground"
             >
               <motion.div
@@ -510,8 +529,9 @@ export function ScrollMorphHero({
             </motion.div>
           )}
           <motion.div
+            initial={{ opacity: 0 }}
             animate={phase === "resting" ? { opacity: 1 } : { opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: DURATION.content, delay: 0.24, ease: EASE_SOFT }}
             className="mt-8"
           >
             <motion.div
