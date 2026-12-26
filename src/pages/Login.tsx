@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
@@ -9,7 +9,8 @@ import { useVoiceAssistant } from '@/contexts/VoiceAssistantContext';
 import VoiceToggle from '@/components/VoiceToggle';
 import { toast } from 'sonner';
 import { DURATION, EASE_SOFT } from '@/lib/motion';
-import { HandoffMorph, prefersReducedMotion, rectOf, type HandoffRect } from '@/components/MemberHandoff';
+import { useHandoff } from '@/components/PageHandoff';
+import { OnboardingPage } from '@/lib/routes';
 
 const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
@@ -32,36 +33,35 @@ const Login = () => {
   const { t } = useLanguage();
   const { speakCue } = useVoiceAssistant();
 
-  // Arriving from "I'm already a member": that button is still on screen and
-  // turns into this page's "Sign in" button (see MemberHandoff), so the page is
-  // already opaque when it mounts instead of fading up from white.
-  const [handoff] = useState<HandoffRect | null>(() =>
-    prefersReducedMotion() ? null : ((location.state as { handoff?: HandoffRect } | null)?.handoff ?? null),
-  );
-  const submitRef = useRef<HTMLButtonElement>(null);
-  const [handoffTo, setHandoffTo] = useState<HandoffRect | null>(null);
-  const [handoffDone, setHandoffDone] = useState(!handoff);
-  // The real button fades in through its own CSS transition, so the morphing
-  // copy stays on top of it a moment longer instead of leaving a gap.
-  const [morphGone, setMorphGone] = useState(!handoff);
+  // The hand-off with the onboarding's "I'm already a member" (see
+  // PageHandoff). Coming in, that button travels here and becomes "Sign in"
+  // while this page dissolves in over the onboarding; going back, the same
+  // happens in reverse. Either way the real button stays hidden while its
+  // travelling copy is on screen.
+  const handoff = useHandoff();
+  const [handedIn] = useState(() => handoff.phase === 'toLogin' && !handoff.leaving);
+  const handingBack = handoff.phase === 'toOnboarding' && handoff.leaving;
+  const ctaHidden = handoff.leaving || (handoff.phase !== 'idle' && !handoff.landed);
+  const { registerLoginCta } = handoff;
+  const submitRef = useCallback((el: HTMLButtonElement | null) => registerLoginCta(el), [registerLoginCta]);
+  // The way back is fetched ahead, so the back arrow never waits on it either.
   useEffect(() => {
-    if (!handoffDone || morphGone) return;
-    const id = setTimeout(() => setMorphGone(true), 400);
-    return () => clearTimeout(id);
-  }, [handoffDone, morphGone]);
-  useLayoutEffect(() => {
-    if (!handoff) return;
-    window.scrollTo(0, 0);
-    if (submitRef.current) setHandoffTo(rectOf(submitRef.current));
-    else {
-      setHandoffDone(true);
-      setMorphGone(true);
-    }
-    // Played once: a reload or a return to this entry should not replay it.
-    const { handoff: _played, ...rest } = (location.state ?? {}) as Record<string, unknown>;
-    navigate(location.pathname, { replace: true, state: Object.keys(rest).length ? rest : null });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    OnboardingPage.preload().catch(() => {});
   }, []);
+  // Back to the onboarding. Arrived from it, this is a step back in history,
+  // so the browser's own back button and this arrow land on the same entry.
+  const cameFromOnboarding = !!(location.state as { handoff?: boolean } | null)?.handoff;
+  const goBack = () => {
+    if (handoff.phase !== 'idle') return;
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (cameFromOnboarding && idx > 0) navigate(-1);
+    else navigate('/onboarding', { state: { handback: true } });
+  };
+  // Entrance delays: tighter after the hand-off, where the button is already
+  // on its way and the page should not lag behind it.
+  const enterDelay = (normal: number, handed: number) => (handedIn ? handed : normal);
+  // Going back, the content leaves bottom to top, quickly, ahead of the page.
+  const leave = (order: number) => ({ duration: 0.26, delay: order * 0.03, ease: EASE_SOFT });
 
   // Greets whoever lands here, the way the onboarding does. Someone reaching
   // this page has been here before — they are signing back in, not being
@@ -148,10 +148,19 @@ const Login = () => {
 
   return (
     <motion.div
-      initial={{ opacity: handoff ? 1 : 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.02 }}
-      transition={{ duration: DURATION.screen, ease: EASE_SOFT }}
+      // In the hand-off this page lies over the onboarding and its surface
+      // fades in (or out), so the globe and icons dissolve rather than cut.
+      // Opacity only: a full-screen backdrop blur cost frames here, and the
+      // button's flight is what the eye follows.
+      initial={{ opacity: 0 }}
+      animate={{ opacity: handingBack ? 0 : 1 }}
+      transition={
+        handingBack
+          ? { duration: 0.6, delay: 0.16, ease: EASE_SOFT }
+          : handedIn
+            ? { duration: 0.45, ease: EASE_SOFT }
+            : { duration: DURATION.screen, ease: EASE_SOFT }
+      }
       className="relative flex flex-col w-full h-full min-h-screen bg-[#FDFDFD] overflow-hidden text-black select-none"
     >
       {/* The mute. This page does not render the site header either, and a
@@ -165,8 +174,8 @@ const Login = () => {
             hand-off from "I'm already a member" reads as one continuous screen */}
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.15, duration: DURATION.content, ease: EASE_SOFT }}
+          animate={handingBack ? { opacity: 0, scale: 0.92 } : { opacity: 1, scale: 1 }}
+          transition={handingBack ? leave(4) : { delay: 0.15, duration: DURATION.content, ease: EASE_SOFT }}
           className="mb-6"
         >
           <div
@@ -182,8 +191,8 @@ const Login = () => {
 
         <motion.h1
           initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: DURATION.content, ease: EASE_SOFT }}
+          animate={handingBack ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
+          transition={handingBack ? leave(3) : { delay: enterDelay(0.3, 0.22), duration: DURATION.content, ease: EASE_SOFT }}
           className="text-[24px] font-semibold text-zinc-900 tracking-tight text-center mb-2.5"
         >
           {t('login_title')}
@@ -191,8 +200,8 @@ const Login = () => {
 
         <motion.p
           initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: DURATION.content, ease: EASE_SOFT }}
+          animate={handingBack ? { opacity: 0, y: 10 } : { opacity: 1, y: 0 }}
+          transition={handingBack ? leave(2) : { delay: enterDelay(0.4, 0.28), duration: DURATION.content, ease: EASE_SOFT }}
           className="text-[15px] text-zinc-500 font-light text-center leading-relaxed mb-8 max-w-[300px]"
         >
           {t('login_subtitle')}
@@ -205,14 +214,18 @@ const Login = () => {
             key={errorNonce}
             initial={{ opacity: 0, y: 20 }}
             animate={
-              errorNonce > 0
-                ? { opacity: 1, y: 0, x: [0, -8, 8, -5, 5, 0] }
-                : { opacity: 1, y: 0 }
+              handingBack
+                ? { opacity: 0, y: 12 }
+                : errorNonce > 0
+                  ? { opacity: 1, y: 0, x: [0, -8, 8, -5, 5, 0] }
+                  : { opacity: 1, y: 0 }
             }
             transition={
-              errorNonce > 0
-                ? { x: { duration: 0.4, ease: 'easeInOut' }, duration: DURATION.content }
-                : { delay: 0.5, duration: DURATION.content, ease: EASE_SOFT }
+              handingBack
+                ? leave(1)
+                : errorNonce > 0
+                  ? { x: { duration: 0.4, ease: 'easeInOut' }, duration: DURATION.content }
+                  : { delay: enterDelay(0.5, 0.34), duration: DURATION.content, ease: EASE_SOFT }
             }
             className="w-full bg-white rounded-3xl px-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] border border-zinc-100"
           >
@@ -297,8 +310,8 @@ const Login = () => {
 
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6, duration: DURATION.content, ease: EASE_SOFT }}
+            animate={{ opacity: handingBack ? 0 : 1 }}
+            transition={handingBack ? leave(0) : { delay: enterDelay(0.6, 0.4), duration: DURATION.content, ease: EASE_SOFT }}
             className="flex justify-end mt-3 mb-1"
           >
             <button
@@ -313,9 +326,15 @@ const Login = () => {
 
           <motion.button
             ref={submitRef}
-            initial={handoff ? { opacity: 0, y: 0 } : { opacity: 0, y: 16 }}
-            animate={{ opacity: handoffDone ? 1 : 0, y: 0 }}
-            transition={handoff ? { duration: 0 } : { delay: 0.65, duration: DURATION.content, ease: EASE_SOFT }}
+            initial={handedIn ? { opacity: 0, y: 0 } : { opacity: 0, y: 16 }}
+            animate={{ opacity: ctaHidden ? 0 : 1, y: 0 }}
+            // In the hand-off the fade is the button's own CSS transition, under
+            // its travelling copy, so there is never a gap between the two.
+            transition={
+              handedIn || handoff.phase !== 'idle'
+                ? { duration: 0 }
+                : { delay: 0.65, duration: DURATION.content, ease: EASE_SOFT }
+            }
             type="submit"
             disabled={!canSubmit}
             className={`mt-5 w-full h-[56px] flex items-center justify-center rounded-[20px] font-medium tracking-wide text-[16px] transition-all duration-300 ${
@@ -329,21 +348,11 @@ const Login = () => {
         </form>
       </div>
 
-      {handoff && handoffTo && !morphGone && (
-        <HandoffMorph
-          from={handoff}
-          to={handoffTo}
-          fromLabel={t('onboarding_already_member')}
-          toLabel={t('login_cta')}
-          onDone={() => setHandoffDone(true)}
-        />
-      )}
-
       {/* Bottom rail: sign-up hand-off + back, clear of the iOS home indicator */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.75, duration: DURATION.content, ease: EASE_SOFT }}
+        animate={handingBack ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 }}
+        transition={handingBack ? leave(0) : { delay: enterDelay(0.75, 0.44), duration: DURATION.content, ease: EASE_SOFT }}
         className="w-full max-w-md mx-auto px-6 pt-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] flex flex-col items-center gap-3"
       >
         <p className="text-[14px] text-zinc-500 font-light">
@@ -359,6 +368,10 @@ const Login = () => {
 
         <Link
           to="/onboarding"
+          onClick={(e) => {
+            e.preventDefault();
+            goBack();
+          }}
           className="p-3 rounded-full hover:bg-zinc-100/80 text-zinc-400 transition-colors"
           aria-label={t('login_back')}
         >

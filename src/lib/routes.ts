@@ -6,3 +6,4 @@ import { lazyWithPreload } from "./lazyWithPreload";
  * on the network and never shows an empty frame.
  */
 export const LoginPage = lazyWithPreload(() => import("../pages/Login.tsx"));
+export const OnboardingPage = lazyWithPreload(() => import("../pages/Onboarding.tsx"));

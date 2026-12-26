@@ -14,7 +14,7 @@ import { useLanguage, type Language } from '../contexts/LanguageContext';
 import { useOnboarding } from '../contexts/OnboardingContext';
 import { useVoiceAssistant } from '@/contexts/VoiceAssistantContext';
 import VoiceToggle from '@/components/VoiceToggle';
-import { HandoffVeil, VEIL_MS, prefersReducedMotion, rectOf, type HandoffRect } from '@/components/MemberHandoff';
+import { prefersReducedMotion, useHandoff } from '@/components/PageHandoff';
 import { LoginPage } from '@/lib/routes';
 import { VOICE_CUES, greetingCueForHour } from '@/lib/voiceLines';
 import { useNarrateOnDwell } from '@/hooks/useNarrateOnDwell';
@@ -692,28 +692,24 @@ const Onboarding = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
 
-  // "I'm already a member" hands off to the login page with an animation, so
-  // that page's code is fetched now, while the visitor is still here: the
-  // hand-off then never waits on the network or flashes an empty screen.
-  const [memberHandoff, setMemberHandoff] = useState<HandoffRect | null>(null);
+  // "I'm already a member" turns into the login page's "Sign in" button, and
+  // the login page's back arrow turns it back (see PageHandoff). The login
+  // page's code is fetched now, while the visitor is still here, so the button
+  // can set off the instant it is tapped instead of waiting on the network.
+  const handoff = useHandoff();
   useEffect(() => {
     LoginPage.preload().catch(() => {});
   }, []);
-  const goToLogin = (button: HTMLElement) => {
-    if (memberHandoff) return;
-    if (prefersReducedMotion()) {
-      navigate('/login');
-      return;
-    }
-    const from = rectOf(button);
-    setMemberHandoff(from);
-    // Wait for the dissolve, and for the page's code if it is somehow not here
-    // yet (the button stays on screen meanwhile, so it never looks blank).
-    Promise.all([
-      new Promise((done) => setTimeout(done, VEIL_MS)),
-      LoginPage.preload().catch(() => {}),
-    ]).then(() => navigate('/login', { state: { handoff: from } }));
+  const goToLogin = () => {
+    if (handoff.phase !== 'idle') return;
+    navigate('/login', prefersReducedMotion() ? undefined : { state: { handoff: true } });
   };
+  // Back from the login page: this page opens where it was left, on the screen
+  // with the button, already settled. No entrance, and no second greeting.
+  const [returning] = useState(() => handoff.phase === 'toOnboarding' && !handoff.leaving);
+  // The real button stays hidden while its travelling copy is on screen, and
+  // while this page is parked under the login page.
+  const memberCtaHidden = handoff.leaving || (handoff.phase !== 'idle' && !handoff.landed);
 
   // ─── Chapter rail ───────────────────────────────────────────────────────
   // Five places on this page, in the order they are met. The rail says which
@@ -740,6 +736,13 @@ const Onboarding = () => {
       topOf(testimonialsRef.current),
       topOf(tourSectionRef.current),
     ];
+  }, []);
+
+  // Coming back from the login page: on the member screen before the first
+  // paint, so the login page dissolves away onto it rather than onto the top.
+  React.useLayoutEffect(() => {
+    if (returning) window.scrollTo(0, chapterTargets()[1]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -823,7 +826,7 @@ const Onboarding = () => {
   // touch anywhere releases it. Guarded by a ref rather than an empty
   // dependency list so that changing language later does not greet again —
   // the picker already answers that itself.
-  const greetedRef = React.useRef(false);
+  const greetedRef = React.useRef(returning);
   React.useEffect(() => {
     if (greetedRef.current) return;
     greetedRef.current = true;
@@ -1056,7 +1059,7 @@ const Onboarding = () => {
     return (
       <motion.div
         key="step0"
-        initial={{ opacity: 0 }}
+        initial={{ opacity: returning ? 1 : 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, scale: 1.02 }}
         transition={{ duration: DURATION.screen, ease: EASE_SOFT }}
@@ -1069,6 +1072,7 @@ const Onboarding = () => {
 
         <ScrollMorphHero
           icons={heroIcons}
+          startRevealed={returning}
           // The stage has to let the surface through, or the page would stay
           // white for the whole runway and only turn black once the hero had
           // scrolled clear of the viewport.
@@ -1126,14 +1130,15 @@ const Onboarding = () => {
         >
           <div className="flex flex-col items-center justify-center w-full">
             <button
-              onClick={(e) => goToLogin(e.currentTarget)}
+              ref={handoff.registerMemberCta}
+              onClick={goToLogin}
+              style={memberCtaHidden ? { opacity: 0 } : undefined}
               className="w-[220px] sm:w-[240px] flex items-center justify-center h-[50px] rounded-full hover:scale-[1.02] transition-all duration-500 active:scale-95 shadow-xl bg-foreground text-background shadow-black/10"
             >
               <span className="font-medium tracking-wide text-[15px]">
                 {t('onboarding_already_member')}
               </span>
             </button>
-            {memberHandoff && <HandoffVeil from={memberHandoff} label={t('onboarding_already_member')} />}
           </div>
         </ScrollMorphHero>
 

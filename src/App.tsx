@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate, useLocation } from "react-router-dom";
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, useEffect, useRef } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,7 +12,8 @@ import { CartProvider } from "./contexts/CartContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import AdminRoute from "./components/AdminRoute";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { LoginPage } from "./lib/routes";
+import { LoginPage, OnboardingPage } from "./lib/routes";
+import { PageSlots } from "./components/PageHandoff";
 import { OnboardingProvider } from "./contexts/OnboardingContext";
 import { VoiceAssistantProvider } from "./contexts/VoiceAssistantContext";
 
@@ -29,7 +30,6 @@ const ProductDetail = lazy(() => import("./pages/ProductDetail.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const News = lazy(() => import("./pages/News.tsx"));
 const CommunityLooks = lazy(() => import("./pages/CommunityLooks.tsx"));
-const Onboarding = lazy(() => import("./pages/Onboarding.tsx"));
 const Cart = lazy(() => import("./pages/Cart.tsx"));
 const Checkout = lazy(() => import("./pages/Checkout.tsx"));
 const Success = lazy(() => import("./pages/Success.tsx"));
@@ -135,10 +135,13 @@ const App = () => {
                   <BrowserRouter>
                     <ErrorBoundary>
                     <RecoveryRedirect />
-                    <Suspense fallback={<RouteFallback />}>
-                    <Routes>
+                    {/* PageSlots keeps the outgoing page up during the hand-off
+                        between "I'm already a member" and the login page, and
+                        gives each page its own Suspense boundary. */}
+                    <PageSlots fallback={<RouteFallback />} render={(pageLocation) => (
+                    <Routes location={pageLocation}>
                       <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-                      <Route path="/onboarding" element={<Onboarding />} />
+                      <Route path="/onboarding" element={<OnboardingPage />} />
                       <Route path="/login" element={<LoginPage />} />
                       <Route path="/reset-password" element={<ResetPassword />} />
                       <Route path="/privacy" element={<LegalPage kind="privacy" />} />
@@ -168,7 +171,7 @@ const App = () => {
                       </Route>
                       <Route path="*" element={<NotFound />} />
                     </Routes>
-                    </Suspense>
+                    )} />
                     </ErrorBoundary>
                   </BrowserRouter>
                 </div>
