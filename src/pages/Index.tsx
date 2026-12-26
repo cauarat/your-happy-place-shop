@@ -2,12 +2,14 @@ import { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useVoiceAssistant } from "@/contexts/VoiceAssistantContext";
+import { categoryCue } from "@/lib/voiceLines";
 import { useSearch } from "@/contexts/SearchContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Sidebar from "@/components/Sidebar";
 import SortBar, { SortKey } from "@/components/SortBar";
 import ProductCard from "@/components/ProductCard";
+import BrandRow from "@/components/BrandRow";
 import { getProducts, getDesigners, getCategories, getDesignSettings, saveCustomerSuggestion } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { ChapterScrubber, type Chapter } from "@/components/ui/chapter-scrubber";
@@ -17,14 +19,6 @@ import type { Product } from "@/data/products";
 import ImmersiveAi from "@/components/ImmersiveAi";
 import TryTheLook from "@/components/TryTheLook";
 import AppTour from "@/components/AppTour";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import { softLanding } from "@/lib/softLanding";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { X, Newspaper, ChevronDown, SlidersHorizontal, Package, MessageSquare, Send, CheckCircle } from "lucide-react";
 
@@ -164,7 +158,7 @@ const Index = () => {
 
   const [searchParams] = useSearchParams();
   const { t } = useLanguage();
-  const { speak } = useVoiceAssistant();
+  const { speak, speakCue } = useVoiceAssistant();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [category, setCategory] = useState<string>(() => {
@@ -350,11 +344,10 @@ const Index = () => {
     return list;
   }, [availableProducts, designer, sort, searchQuery, selectedColor]);
 
-  // The assistant names the department you landed in and says how much is in
-  // it. Driven by the resulting list rather than by the tap that caused it:
-  // the category also changes from the mobile dock and from the two "clear
-  // everything" buttons, and a count taken from the finished list is the count
-  // actually on the screen.
+  // The assistant names the department you landed in. Driven by the resulting
+  // list rather than by the tap that caused it: the category also changes from
+  // the mobile dock and from the two "clear everything" buttons, and only the
+  // finished list knows whether there is anything on the screen.
   const lastSpokenCategory = useRef<string | null>(null);
   useEffect(() => {
     // Arriving on the page is not a selection. The tour and the greeting own
@@ -366,23 +359,11 @@ const Index = () => {
     if (lastSpokenCategory.current === category) return;
     lastSpokenCategory.current = category;
 
-    const label =
-      category === "All"
-        ? t("voice_all_categories")
-        : t(category.toLowerCase()) === category.toLowerCase()
-          ? category
-          : t(category.toLowerCase());
-
-    const count = filtered.length;
-    const tally =
-      count === 0
-        ? t("voice_empty_category")
-        : count === 1
-          ? `${t("voice_one_piece")}.`
-          : `${count} ${t("home_pieces")}.`;
-
-    speak({ text: `${label}. ${tally}` });
-  }, [category, filtered.length, speak, t]);
+    const cue = filtered.length === 0 ? "category_empty" : categoryCue(category);
+    if (cue) speakCue(cue);
+    // A category added in the admin panel has no recording; say its name live.
+    else speak({ text: category });
+  }, [category, filtered.length, speak, speakCue]);
 
   // Group filtered products by designer for News-style layout
   const filteredByDesigner = useMemo(() => {
@@ -833,29 +814,12 @@ const Index = () => {
                             </motion.div>
                           </div>
                         ) : (
-                          <Carousel
-                            opts={{
-                              align: "start",
-                              dragFree: true,
-                            }}
-                            plugins={[softLanding()]}
-                            className="w-full"
-                          >
-                            <CarouselContent className="-ml-1 sm:-ml-2 lg:-ml-4">
-                              {brandProducts.map((product, i) => (
-                                <CarouselItem key={product.id} className="pl-1 sm:pl-2 lg:pl-4 basis-1/2 md:basis-1/4">
-                                  <motion.div
-                                    initial={{ opacity: 0, y: 15 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.35, delay: i * 0.04 }}
-                                    className="h-full"
-                                  >
-                                    <ProductCard product={product} index={sectionIndex * 10 + i} isFeatured={false} />
-                                  </motion.div>
-                                </CarouselItem>
-                              ))}
-                            </CarouselContent>
-                          </Carousel>
+                          <BrandRow
+                            brand={brandName}
+                            products={brandProducts}
+                            startIndex={sectionIndex * 10}
+                            besideRail={brandChapters.length > 1}
+                          />
                         )}
                       </motion.div>
                     </section>
