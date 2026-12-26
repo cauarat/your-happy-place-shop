@@ -865,7 +865,7 @@ const Index = () => {
                     transition={{ duration: 0.15, ease: "linear" }}
                   >
                     <SlidersHorizontal size={20} strokeWidth={isAllActive ? 2 : 1.7} />
-                    <span className="text-[9px] font-semibold tracking-wide">All</span>
+                    <span className="text-[11px] font-semibold tracking-wide">All</span>
                   </motion.span>
                 </motion.button>
               );
@@ -886,7 +886,7 @@ const Index = () => {
                   animate={{ color: '#4a4a4d' }}
                 >
                   <Newspaper size={20} strokeWidth={1.7} />
-                  <span className="text-[9px] font-semibold tracking-wide">{t('news') || 'News'}</span>
+                  <span className="text-[11px] font-semibold tracking-wide">{t('news') || 'News'}</span>
                 </motion.span>
               </motion.button>
             )}
@@ -916,7 +916,7 @@ const Index = () => {
                     transition={{ duration: 0.15, ease: "linear" }}
                   >
                     <span className="text-[18px] leading-none font-light">%</span>
-                    <span className="text-[9px] font-semibold tracking-wide">{t('sale')}</span>
+                    <span className="text-[11px] font-semibold tracking-wide">{t('sale')}</span>
                   </motion.span>
                 </motion.button>
               );
@@ -958,7 +958,7 @@ const Index = () => {
                       {Icon
                         ? <Icon size={20} strokeWidth={isActive ? 2 : 1.7} />
                         : <span className="w-5 h-5" />}
-                      <span className="text-[9px] font-semibold tracking-wide leading-tight max-w-[48px] text-center">
+                      <span className="text-[11px] font-semibold tracking-wide leading-tight max-w-[60px] text-center">
                         {t(c.toLowerCase()) === c.toLowerCase() ? c : t(c.toLowerCase())}
                       </span>
                     </motion.span>

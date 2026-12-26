@@ -14,6 +14,8 @@ import { useLanguage, type Language } from '../contexts/LanguageContext';
 import { useOnboarding } from '../contexts/OnboardingContext';
 import { useVoiceAssistant } from '@/contexts/VoiceAssistantContext';
 import VoiceToggle from '@/components/VoiceToggle';
+import { HandoffVeil, VEIL_MS, prefersReducedMotion, rectOf, type HandoffRect } from '@/components/MemberHandoff';
+import { LoginPage } from '@/lib/routes';
 import { VOICE_CUES, greetingCueForHour } from '@/lib/voiceLines';
 import { useNarrateOnDwell } from '@/hooks/useNarrateOnDwell';
 import { designers as staticDesigners } from '../data/products';
@@ -239,7 +241,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
 
   return (
     <section ref={ref} className="relative w-full px-6 py-24 md:px-10 md:py-32 lg:py-40">
-      <div className="mx-auto grid w-full max-w-6xl gap-14 lg:grid-cols-2 lg:gap-16">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-16">
         {/* Left: the statement split around a piece */}
         <div className="flex flex-col">
           <motion.p
@@ -333,7 +335,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
                     animate={{ color: activeDemoCategory === 'All' ? '#ffffff' : '#4a4a4d' }}
                   >
                     <SlidersHorizontal size={20} strokeWidth={2} className="mb-0.5" />
-                    <span className="text-[9px] font-semibold tracking-wide">All</span>
+                    <span className="text-[11px] font-semibold tracking-wide">All</span>
                   </motion.span>
                 </motion.button>
 
@@ -358,7 +360,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
                       animate={{ color: activeDemoCategory === 'News' ? '#ffffff' : '#4a4a4d' }}
                     >
                       <Newspaper size={20} strokeWidth={activeDemoCategory === 'News' ? 2 : 1.7} className="mb-0.5" />
-                      <span className="text-[9px] font-semibold tracking-wide">{t('news') || 'News'}</span>
+                      <span className="text-[11px] font-semibold tracking-wide">{t('news') || 'News'}</span>
                     </motion.span>
                   </motion.button>
                 )}
@@ -384,7 +386,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
                       animate={{ color: activeDemoCategory === 'Sale' ? '#ffffff' : '#4a4a4d' }}
                     >
                       <span className="text-[18px] leading-none font-light mb-0.5">%</span>
-                      <span className="text-[9px] font-semibold tracking-wide">{t('sale')}</span>
+                      <span className="text-[11px] font-semibold tracking-wide">{t('sale')}</span>
                     </motion.span>
                   </motion.button>
                 )}
@@ -419,7 +421,7 @@ const AboutSection = React.forwardRef<HTMLElement, { onExplore: () => void }>(
                         {Icon
                           ? <Icon className="w-5 h-5 mb-0.5" strokeWidth={isActive ? 2 : 1.7} />
                           : <span className="w-5 h-5 mb-0.5" />}
-                        <span className="text-[9px] font-semibold tracking-wide leading-tight max-w-[48px] text-center">
+                        <span className="text-[11px] font-semibold tracking-wide leading-tight max-w-[60px] text-center">
                           {t(c.toLowerCase()) === c.toLowerCase() ? c : t(c.toLowerCase())}
                         </span>
                       </motion.span>
@@ -689,6 +691,29 @@ const Onboarding = () => {
   const reduceMotion = useReducedMotion();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+
+  // "I'm already a member" hands off to the login page with an animation, so
+  // that page's code is fetched now, while the visitor is still here: the
+  // hand-off then never waits on the network or flashes an empty screen.
+  const [memberHandoff, setMemberHandoff] = useState<HandoffRect | null>(null);
+  useEffect(() => {
+    LoginPage.preload().catch(() => {});
+  }, []);
+  const goToLogin = (button: HTMLElement) => {
+    if (memberHandoff) return;
+    if (prefersReducedMotion()) {
+      navigate('/login');
+      return;
+    }
+    const from = rectOf(button);
+    setMemberHandoff(from);
+    // Wait for the dissolve, and for the page's code if it is somehow not here
+    // yet (the button stays on screen meanwhile, so it never looks blank).
+    Promise.all([
+      new Promise((done) => setTimeout(done, VEIL_MS)),
+      LoginPage.preload().catch(() => {}),
+    ]).then(() => navigate('/login', { state: { handoff: from } }));
+  };
 
   // ─── Chapter rail ───────────────────────────────────────────────────────
   // Five places on this page, in the order they are met. The rail says which
@@ -1101,15 +1126,14 @@ const Onboarding = () => {
         >
           <div className="flex flex-col items-center justify-center w-full">
             <button
-              onClick={() => {
-                navigate('/login');
-              }}
+              onClick={(e) => goToLogin(e.currentTarget)}
               className="w-[220px] sm:w-[240px] flex items-center justify-center h-[50px] rounded-full hover:scale-[1.02] transition-all duration-500 active:scale-95 shadow-xl bg-foreground text-background shadow-black/10"
             >
               <span className="font-medium tracking-wide text-[15px]">
                 {t('onboarding_already_member')}
               </span>
             </button>
+            {memberHandoff && <HandoffVeil from={memberHandoff} label={t('onboarding_already_member')} />}
           </div>
         </ScrollMorphHero>
 

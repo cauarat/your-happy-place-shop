@@ -126,12 +126,12 @@ const AdminSettings = () => {
           <div>
             <p className="text-sm font-semibold tracking-tight">Always Show App Tour (Email)</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Enter an email (e.g. cauarati@gmail.com) to always show the onboarding pop-ups for that user.
+              Enter an email to always show the onboarding pop-ups for that user.
             </p>
           </div>
           <input
             type="email"
-            placeholder="cauarati@gmail.com"
+            placeholder="name@example.com"
             value={settings.alwaysShowTourEmail || ""}
             onChange={(e) => {
               const updated = { ...settings, alwaysShowTourEmail: e.target.value };
